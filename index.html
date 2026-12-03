@@ -610,7 +610,7 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
   </div>
   <div class="nav-item" id="nav-stickers" onclick="goPage('stickers')">
     <svg viewBox="0 0 24 24"><path d="M20.59 13.41L13.42 20.58a2 2 0 01-2.83 0L2.59 12.59a2 2 0 010-2.83l7.17-7.17A2 2 0 0111.17 2H18a2 2 0 012 2v6.83a2 2 0 01-.59 1.41z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-    스티커 인쐐
+    스티커 인쇄
   </div>
   <span class="nav-sec" style="margin-top:6px">카테고리</span>
   <div class="nav-item" id="nav-숙소" onclick="typeFilter('숙소')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>숙소</div>
@@ -713,18 +713,18 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
         </div></div>
       </div>
     </div>
-    <!-- 스티커 인쐐 (인원 제외 전 유형) -->
+    <!-- 스티커 인쇄 (인원 제외 전 유형) -->
     <div class="page" id="page-stickers">
       <div class="page-content">
         <div class="sec-hd">
-          <span class="sec-title">스티커 인쐐 — 신규 라벨지 (61.67×30.22mm, 3열×9행)</span>
+          <span class="sec-title">스티커 인쇄 — 신규 라벨지 (61.67×30.22mm, 3열×9행)</span>
           <span id="sticker-count" style="font-size:11px;color:var(--gray-500);font-weight:600"></span>
         </div>
         <div class="filter-bar" id="sticker-filter-bar"></div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
           <button class="btn btn-sm" onclick="stickerSelectAll()">전체 선택</button>
           <button class="btn btn-sm" onclick="stickerSelectNone()">선택 해제</button>
-          <button class="btn btn-sm btn-primary" onclick="printStickers()" style="margin-left:auto">🏷 선택 스티커 인쐐 (<span id="sticker-pick-count">0</span>)</button>
+          <button class="btn btn-sm btn-primary" onclick="printStickers()" style="margin-left:auto">🏷 선택 스티커 인쇄 (<span id="sticker-pick-count">0</span>)</button>
         </div>
         <div class="cards-grid" id="sticker-cards"></div>
       </div>
@@ -1223,7 +1223,7 @@ function goPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   setNav('nav-'+page);curPage=page;curFilter='전체';curExpMonthFilter='';curExpCatFilter='';
-  const titles={dashboard:'대시보드',resources:'전체 리소스',projects:'프로젝트 목록',expenses:'비용 관리',workwear:'작업복 재고',timeline:'타임라인',stickers:'스티커 인쐐'};
+  const titles={dashboard:'대시보드',resources:'전체 리소스',projects:'프로젝트 목록',expenses:'비용 관리',workwear:'작업복 재고',timeline:'타임라인',stickers:'스티커 인쇄'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   if(page==='dashboard') renderDash();
   if(page==='resources') renderResources();
@@ -1486,7 +1486,7 @@ function renderFilterBar(){
 }
 function setFilter(t){curFilter=t;renderResources();}
 
-/* ════ 스티커 인쐐 (인원 제외) ════ */
+/* ════ 스티커 인쇄 (인원 제외) ════ */
 function resourceDeepLink(id){
   return location.origin+location.pathname+'?resource='+encodeURIComponent(id);
 }
@@ -1987,7 +1987,7 @@ function showDetail(id){
         ${pj?`<p><span class="pj-dot" style="background:${pj.Color||'#888'}"></span>${pj.Title}</p>`:''}
         ${ddayHtml}
       </div>
-      ${isPersonnel?'':`<button class="btn btn-sm" onclick="printStickers(['${r.id}'])" style="flex-shrink:0">🏷 스티커 인쐐</button>`}
+      ${isPersonnel?'':`<button class="btn btn-sm" onclick="printStickers(['${r.id}'])" style="flex-shrink:0">🏷 스티커 인쇄</button>`}
     </div>
     <div class="attr-grid">${baseAttrs}</div>
     ${extraHtml}
