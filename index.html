@@ -801,8 +801,8 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
       <div class="fg"><label class="flabel">단가 단위</label><select class="fc" id="f-costunit"><option value="월">월</option><option value="일">일</option><option value="건">건</option></select></div>
     </div>
     <div class="frow" id="fg-contract-row">
-      <div class="fg"><label class="flabel">계약 시작일</label><input class="fc" id="f-cstart" type="date"></div>
-      <div class="fg"><label class="flabel">계약 종료일</label><input class="fc" id="f-cend" type="date"></div>
+      <div class="fg"><label class="flabel" id="lbl-cstart">계약 시작일</label><input class="fc" id="f-cstart" type="date"></div>
+      <div class="fg"><label class="flabel" id="lbl-cend">계약 종료일</label><input class="fc" id="f-cend" type="date"></div>
     </div>
     <div class="fg"><label class="flabel">메모</label><textarea class="fc" id="f-details" rows="2" placeholder="위치, 차량번호, 기타..."></textarea></div>
     <div id="extra-fields-wrap"></div>
@@ -1041,6 +1041,8 @@ const EXTRA_FIELDS={
 
 /* ════ 유틸 ════ */
 const getT=id=>TYPES.find(t=>t.id===id)||TYPES[TYPES.length-1];
+function contractLabels(type){return ['숙소','차량','장비','비품'].includes(type)?{start:'시작일',end:'종료일'}:{start:'계약 시작일',end:'계약 종료일'};}
+function applyContractLabels(type){const cl=contractLabels(type);const ls=document.getElementById('lbl-cstart'),le=document.getElementById('lbl-cend');if(ls)ls.textContent=cl.start;if(le)le.textContent=cl.end;}
 const getPj=id=>projects.find(p=>p.id===id)||projects.find(p=>p.Title===id);
 const fmt=d=>d?d.substring(0,10).replace(/-/g,'.'):'';
 const fmtMoney=n=>n?Number(n).toLocaleString('ko-KR')+'원':'0원';
@@ -1980,8 +1982,8 @@ function showDetail(id){
     `<div class="attr-item"><div class="attr-label">담당자(정)</div><div class="attr-val">${r.Assignee||'-'}</div></div>
     <div class="attr-item"><div class="attr-label">담당자(부)</div><div class="attr-val">${r.Assignee2||'-'}</div></div>
     <div class="attr-item"><div class="attr-label">단가</div><div class="attr-val">${r.UnitCost?fmtMoney(r.UnitCost)+'/'+r.CostUnit:'-'}</div></div>
-    <div class="attr-item"><div class="attr-label">계약 시작일</div><div class="attr-val">${fmt(r.ContractStart)||'-'}</div></div>
-    <div class="attr-item"><div class="attr-label">계약 종료일</div><div class="attr-val">${fmt(r.ContractEnd)||'-'}</div></div>
+    <div class="attr-item"><div class="attr-label">${contractLabels(r.ResourceType||r.type).start}</div><div class="attr-val">${fmt(r.ContractStart)||'-'}</div></div>
+    <div class="attr-item"><div class="attr-label">${contractLabels(r.ResourceType||r.type).end}</div><div class="attr-val">${fmt(r.ContractEnd)||'-'}</div></div>
     <div class="attr-item"><div class="attr-label">사진</div><div class="attr-val">${photos.length}장</div></div>
     ${r.Details?`<div class="attr-item attr-full"><div class="attr-label">메모</div><div class="attr-val" style="font-weight:500;font-size:12px;color:var(--gray-600);line-height:1.7;white-space:pre-wrap">${r.Details}</div></div>`:''}`;
   document.getElementById('detail-content').innerHTML=`
@@ -2065,6 +2067,7 @@ function editRes(){
   document.getElementById('f-details').value=r.Details||'';
   document.getElementById('fg-cost-row').style.display=selType==='인원'?'none':'grid';
   document.getElementById('fg-contract-row').style.display=selType==='인원'?'none':'grid';
+  applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display=selType==='장비'?'block':'none';
   let extraObj={};try{extraObj=JSON.parse(r.ExtraFields||'{}');}catch(e){}
   renderExtraFields(selType,extraObj);
@@ -2089,6 +2092,7 @@ function selTypeClick(id,el){
   document.querySelectorAll('.tchip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');
   document.getElementById('fg-cost-row').style.display=id==='인원'?'none':'grid';
   document.getElementById('fg-contract-row').style.display=id==='인원'?'none':'grid';
+  applyContractLabels(id);
   document.getElementById('equip-mode-wrap').style.display=id==='장비'?'block':'none';
   renderExtraFields(id);
 }
@@ -2106,6 +2110,7 @@ function openAddModal(){
   document.getElementById('f-cstart').value='';document.getElementById('f-cend').value='';
   document.getElementById('fg-cost-row').style.display='grid';
   document.getElementById('fg-contract-row').style.display='grid';
+  applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display='none';
   document.getElementById('existing-equip-wrap').style.display='none';
   document.getElementById('extra-fields-wrap').innerHTML='';
