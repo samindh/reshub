@@ -826,7 +826,7 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
 <!-- 모달: 프로젝트 추가 -->
 <div class="overlay" id="ov-pj">
 <div class="modal">
-  <div class="modal-hd"><h2>프로젝트 추가</h2><button class="close-btn" onclick="closeOv('ov-pj')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="modal-hd"><h2 id="pj-modal-title">프로젝트 추가</h2><button class="close-btn" onclick="closeOv('ov-pj')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
   <div class="modal-bd">
     <div class="fg"><label class="flabel">프로젝트명 *</label><input class="fc" id="pj-name" placeholder="예: 부산 스마트팩토리"></div>
     <div class="fg"><label class="flabel">Bizplay 프로젝트명 (정확히 입력)</label><input class="fc" id="pj-bizplay" placeholder="Bizplay에 등록된 프로젝트명 그대로"></div>
@@ -876,7 +876,11 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
 <div class="modal modal-lg">
   <div class="modal-hd"><h2 id="pj-detail-title">프로젝트 상세</h2><button class="close-btn" onclick="closeOv('ov-pj-detail')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
   <div id="pj-detail-content" style="overflow-y:auto;flex:1"></div>
-  <div class="modal-ft"><button class="btn btn-sm btn-primary" onclick="closeOv('ov-pj-detail')">닫기</button></div>
+  <div class="modal-ft">
+    <button class="btn btn-sm" onclick="editPj()"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>수정</button>
+    <button class="btn btn-sm btn-danger" onclick="delPj()"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>삭제</button>
+    <button class="btn btn-sm btn-primary" onclick="closeOv('ov-pj-detail')">닫기</button>
+  </div>
 </div>
 </div>
 
@@ -999,7 +1003,7 @@ let curPage='dashboard',curFilter='전체',curView='card';
 let curStickerFilter='전체',stickerPicked=new Set();
 const LABEL_GRID={left:9,top:12,lw:61.67,lh:30,colgap:3.5,rowgap:0,cols:3,rows:9}; // 신규 라벨지 실측값 (27칸)
 const SAMIN_LOGO_DATAURL='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIxMzAgMzAwIDMyMCA2NiI+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDE1LjY4NjAzNSUsIDIxLjk2MDQ0OSUsIDU4LjQzMjAwNyUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gNDI5LjI3NzM0NCAzNjIuMzAwNzgxIEwgNDA1LjMxMjUgMzI0LjY2Nzk2OSBMIDQwNS4zMTI1IDM2Mi4zMDA3ODEgTCAzOTQuNDI1NzgxIDM2Mi4zMDA3ODEgTCAzOTQuNDI1NzgxIDMwNi4yNjk1MzEgTCA0MDYuODMyMDMxIDMwNi4yNjk1MzEgTCA0MjkuMTA5Mzc1IDM0Mi4zMDQ2ODggTCA0MjkuMTA5Mzc1IDMwNi4yNjk1MzEgTCA0NDAuMDc4MTI1IDMwNi4yNjk1MzEgTCA0NDAuMDc4MTI1IDM2Mi4zMDA3ODEgWiBNIDQyOS4yNzczNDQgMzYyLjMwMDc4MSAiLz4KPHBhdGggZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJyZ2IoMTUuNjg2MDM1JSwgMjEuOTYwNDQ5JSwgNTguNDMyMDA3JSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAyMzYuMTg3NSAzMjIuMTA1NDY5IEMgMjM1LjkwNjI1IDMxOS4yMzQzNzUgMjM0Ljg2MzI4MSAzMTcuMDk3NjU2IDIzMy4wNjY0MDYgMzE1LjY5MTQwNiBDIDIzMS4yNjU2MjUgMzE0LjI4NTE1NiAyMjguNTYyNSAzMTMuNTgyMDMxIDIyNC45NjQ4NDQgMzEzLjU4MjAzMSBDIDIxOC4zMjQyMTkgMzEzLjU4MjAzMSAyMTUuMDA3ODEyIDMxNS44NTkzNzUgMjE1LjAwNzgxMiAzMjAuNDE3OTY5IEMgMjE1LjAwNzgxMiAzMjIuMDQ2ODc1IDIxNS42OTUzMTIgMzIzLjQxNDA2MiAyMTcuMDc0MjE5IDMyNC41MDc4MTIgQyAyMTguNDUzMTI1IDMyNS42MDU0NjkgMjIwLjY2MDE1NiAzMjYuNTE5NTMxIDIyMy42OTkyMTkgMzI3LjI1IEMgMjI3LjMwMDc4MSAzMjguMDkzNzUgMjMwLjQyMTg3NSAzMjguODgyODEyIDIzMy4wNjY0MDYgMzI5LjYxMzI4MSBDIDIzNS43MTA5MzggMzMwLjM0NzY1NiAyMzguMTI4OTA2IDMzMS4xOTE0MDYgMjQwLjMyNDIxOSAzMzIuMTQ0NTMxIEMgMjQxLjU1ODU5NCAzMzIuNjUyMzQ0IDI0Mi43MjY1NjIgMzMzLjI4NTE1NiAyNDMuODI0MjE5IDMzNC4wNDI5NjkgQyAyNDQuOTIxODc1IDMzNC44MDQ2ODggMjQ1Ljg1MTU2MiAzMzUuNzQ2MDk0IDI0Ni42MDkzNzUgMzM2Ljg3MTA5NCBDIDI0Ny4zNjcxODggMzM3Ljk5NjA5NCAyNDcuOTcyNjU2IDMzOS4zNDc2NTYgMjQ4LjQyMTg3NSAzNDAuOTIxODc1IEMgMjQ4Ljg3NSAzNDIuNDk2MDk0IDI0OS4wOTc2NTYgMzQ0LjQxMDE1NiAyNDkuMDk3NjU2IDM0Ni42NjAxNTYgQyAyNDkuMDk3NjU2IDM0OS4zNTkzNzUgMjQ4LjUzNTE1NiAzNTEuNzUzOTA2IDI0Ny40MTAxNTYgMzUzLjgzMjAzMSBDIDI0Ni4yODUxNTYgMzU1LjkxNDA2MiAyNDQuNzY1NjI1IDM1Ny42NzE4NzUgMjQyLjg1NTQ2OSAzNTkuMTA1NDY5IEMgMjQwLjk0MTQwNiAzNjAuNTM5MDYyIDIzOC42OTE0MDYgMzYxLjYzNjcxOSAyMzYuMTA1NDY5IDM2Mi4zOTg0MzggQyAyMzMuNTE1NjI1IDM2My4xNTYyNSAyMzAuNzg1MTU2IDM2My41MzUxNTYgMjI3LjkxNzk2OSAzNjMuNTM1MTU2IEMgMjE5Ljc2MTcxOSAzNjMuNTM1MTU2IDIxMy42Mjg5MDYgMzYxLjk2MDkzOCAyMDkuNTIzNDM4IDM1OC44MTI1IEMgMjA1LjQxNDA2MiAzNTUuNjYwMTU2IDIwMy4yNSAzNTAuOTkyMTg4IDIwMy4wMjczNDQgMzQ0LjgwNDY4OCBMIDIxNC4zMzIwMzEgMzQ0LjgwNDY4OCBDIDIxNC4zODY3MTkgMzQ3LjY3MTg3NSAyMTUuNTU0Njg4IDM0OS45Mzc1IDIxNy44MzU5MzggMzUxLjU5Mzc1IEMgMjIwLjExMzI4MSAzNTMuMjUzOTA2IDIyMi45Njg3NSAzNTQuMDg1OTM4IDIyNi4zOTg0MzggMzU0LjA4NTkzOCBDIDIzMC4xMTMyODEgMzU0LjA4NTkzOCAyMzIuOTI1NzgxIDM1My40MTAxNTYgMjM0LjgzNTkzOCAzNTIuMDU4NTk0IEMgMjM2Ljc1IDM1MC43MTA5MzggMjM3LjcwNzAzMSAzNDguODgyODEyIDIzNy43MDcwMzEgMzQ2LjU3NDIxOSBDIDIzNy43MDcwMzEgMzQ1LjY3NTc4MSAyMzcuNTkzNzUgMzQ0Ljg0Mzc1IDIzNy4zNjcxODggMzQ0LjA4NTkzOCBDIDIzNy4xNDQ1MzEgMzQzLjMyODEyNSAyMzYuNzA3MDMxIDM0Mi42MzY3MTkgMjM2LjA2MjUgMzQyLjAxOTUzMSBDIDIzNS40MTQwNjIgMzQxLjM5ODQzOCAyMzQuNTI3MzQ0IDM0MC44NTE1NjIgMjMzLjQwMjM0NCAzNDAuMzcxMDk0IEMgMjMyLjI3NzM0NCAzMzkuODk0NTMxIDIzMC44MTY0MDYgMzM5LjQ2MDkzOCAyMjkuMDE1NjI1IDMzOS4wNjY0MDYgQyAyMjQuNzM4MjgxIDMzOC4xNjQwNjIgMjIxLjAzOTA2MiAzMzcuMjUgMjE3LjkxNzk2OSAzMzYuMzIwMzEyIEMgMjE0Ljc5Njg3NSAzMzUuMzk0NTMxIDIxMi4yMjI2NTYgMzM0LjI0MjE4OCAyMTAuMTk5MjE5IDMzMi44NjMyODEgQyAyMDguMTcxODc1IDMzMS40ODQzNzUgMjA2LjY3OTY4OCAzMjkuODEyNSAyMDUuNzI2NTYyIDMyNy44NDM3NSBDIDIwNC43Njk1MzEgMzI1Ljg3NSAyMDQuMjg5MDYyIDMyMy4zNzEwOTQgMjA0LjI4OTA2MiAzMjAuMzMyMDMxIEMgMjA0LjI4OTA2MiAzMTguMDI3MzQ0IDIwNC43MTA5MzggMzE1Ljg1OTM3NSAyMDUuNTU0Njg4IDMxMy44MzU5MzggQyAyMDYuNDAyMzQ0IDMxMS44MDg1OTQgMjA3LjY5NTMxMiAzMTAuMDUwNzgxIDIwOS40Mzc1IDMwOC41NTg1OTQgQyAyMTEuMTgzNTk0IDMwNy4wNzAzMTIgMjEzLjMzMjAzMSAzMDUuODkwNjI1IDIxNS44OTQ1MzEgMzA1LjAxNTYyNSBDIDIxOC40NTMxMjUgMzA0LjE0NDUzMSAyMjEuNDc2NTYyIDMwMy43MDcwMzEgMjI0Ljk2NDg0NCAzMDMuNzA3MDMxIEMgMjI4LjMzOTg0NCAzMDMuNzA3MDMxIDIzMS4zNzg5MDYgMzA0LjE0NDUzMSAyMzQuMDc4MTI1IDMwNS4wMTU2MjUgQyAyMzYuNzc3MzQ0IDMwNS44OTA2MjUgMjM5LjA5NzY1NiAzMDcuMTI1IDI0MS4wMzkwNjIgMzA4LjczMDQ2OSBDIDI0Mi45ODA0NjkgMzEwLjMzMjAzMSAyNDQuNDg0Mzc1IDMxMi4yNzM0MzggMjQ1LjU1NDY4OCAzMTQuNTUwNzgxIEMgMjQ2LjYyMTA5NCAzMTYuODMyMDMxIDI0Ny4yMTQ4NDQgMzE5LjM0NzY1NiAyNDcuMzI0MjE5IDMyMi4xMDU0NjkgWiBNIDIzNi4xODc1IDMyMi4xMDU0NjkgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDE1LjY4NjAzNSUsIDIxLjk2MDQ0OSUsIDU4LjQzMjAwNyUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMzUyLjEyODkwNiAzNjEuNTkzNzUgTCAzNTIuMTI4OTA2IDMyMy4yMDMxMjUgTCAzNDEuNjY3OTY5IDM2MS41OTM3NSBMIDMzMC4wMjM0MzggMzYxLjU5Mzc1IEwgMzE5LjY0NDUzMSAzMjMuMzcxMDk0IEwgMzE5LjY0NDUzMSAzNjEuNTkzNzUgTCAzMDguNzU3ODEyIDM2MS41OTM3NSBMIDMwOC43NTc4MTIgMzA1LjU2MjUgTCAzMjUuOTcyNjU2IDMwNS41NjI1IEwgMzM2LjA5NzY1NiAzNDYuNjYwMTU2IEwgMzQ2LjIyMjY1NiAzMDUuNTYyNSBMIDM2My4xMDE1NjIgMzA1LjU2MjUgTCAzNjMuMTAxNTYyIDM2MS41OTM3NSBaIE0gMzUyLjEyODkwNiAzNjEuNTkzNzUgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDE1LjY4NjAzNSUsIDIxLjk2MDQ0OSUsIDU4LjQzMjAwNyUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMzczLjI1MzkwNiAzMDYuMjczNDM4IEwgMzg0Ljk4NDM3NSAzMDYuMjczNDM4IEwgMzg0Ljk4NDM3NSAzNjIuMzA0Njg4IEwgMzczLjI1MzkwNiAzNjIuMzA0Njg4IFogTSAzNzMuMjUzOTA2IDMwNi4yNzM0MzggIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDE1LjY4NjAzNSUsIDIxLjk2MDQ0OSUsIDU4LjQzMjAwNyUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjc2LjgyMDMxMiAzMTguMTM2NzE5IEwgMjc2LjM3MTA5NCAzMTkuNTM1MTU2IEwgMjc2LjgyODEyNSAzMTguMTM2NzE5IFogTSAyNzYuODIwMzEyIDMxOC4xMzY3MTkgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDE1LjY4NjAzNSUsIDIxLjk2MDQ0OSUsIDU4LjQzMjAwNyUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjc2LjgzOTg0NCAzMTguMTM2NzE5IEwgMjc4LjIzNDM3NSAzMjIuMzcxMDk0IEwgMjc2LjkwNjI1IDMxOC4xMzY3MTkgWiBNIDI3Ni44Mzk4NDQgMzE4LjEzNjcxOSAiLz4KPHBhdGggZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJyZ2IoMTUuNjg2MDM1JSwgMjEuOTYwNDQ5JSwgNTguNDMyMDA3JSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAyNzYuODIwMzEyIDMxOC4xMzY3MTkgTCAyNzYuODI4MTI1IDMxOC4xMzY3MTkgTCAyNzYuODMyMDMxIDMxOC4xMTcxODggTCAyNzYuODM5ODQ0IDMxOC4xMzY3MTkgTCAyNzYuOTAyMzQ0IDMxOC4xMzY3MTkgTCAyNzguMjM0Mzc1IDMyMi4zNzEwOTQgTCAyOTEuMTUyMzQ0IDM2MS41OTM3NSBMIDMwMy41NzAzMTIgMzYxLjU5Mzc1IEwgMjgzLjgyNDIxOSAzMDUuNTYyNSBMIDI3MC4yMzgyODEgMzA1LjU2MjUgTCAyNTAuMjM4MjgxIDM2MS41OTM3NSBMIDI2Mi42Mjg5MDYgMzYxLjU5Mzc1IEwgMjc2LjM3MTA5NCAzMTkuNTM1MTU2IFogTSAyNzYuODIwMzEyIDMxOC4xMzY3MTkgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDE1LjY4NjAzNSUsIDIxLjk2MDQ0OSUsIDU4LjQzMjAwNyUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjc2LjgzMjAzMSAzMTguMTE3MTg4IEwgMjc2LjgyODEyNSAzMTguMTM2NzE5IEwgMjc2LjgzOTg0NCAzMTguMTM2NzE5IFogTSAyNzYuODMyMDMxIDMxOC4xMTcxODggIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDE2Ljg2MjQ4OCUsIDM5Ljk5OTM5JSwgNjkuNDEyMjMxJSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAxNDguMTAxNTYyIDM2NS4yMDcwMzEgQyAxNDkuNzMwNDY5IDM2NS43NjE3MTkgMTUxLjg0NzY1NiAzNjUuNjAxNTYyIDE1NC42NDA2MjUgMzY0LjY3OTY4OCBDIDE1Ni45MjU3ODEgMzYzLjkzMzU5NCAxNzYuMDYyNSAzNTguMzA4NTk0IDE4Mi41NzAzMTIgMzU2LjM5NDUzMSBDIDE4NS45NzY1NjIgMzU1LjM5NDUzMSAxODYuNjI4OTA2IDM1NC44OTA2MjUgMTg3Ljk3MjY1NiAzNTAuMzk0NTMxIEMgMTg3Ljk3MjY1NiAzNTAuMzk0NTMxIDE4OS4zNjMyODEgMzQ1Ljc0NjA5NCAxOTAuMDA3ODEyIDM0My42MDU0NjkgQyAxOTEuMzAwNzgxIDMzOS4yNzczNDQgMTkxLjk0MTQwNiAzMzguMTc1NzgxIDE4OS45Njg3NSAzMzUuNTc4MTI1IEMgMTkyLjExMzI4MSAzMzguMzk4NDM4IDE5MS4xMDkzNzUgMzQwLjM3MTA5NCAxODguMzQzNzUgMzQxLjEwOTM3NSBDIDE4Ni4wMzkwNjIgMzQxLjcxODc1IDE0Ni42NTIzNDQgMzUyLjk3MjY1NiAxNDYuNjUyMzQ0IDM1Mi45NzI2NTYgTCAxNDUuNzgxMjUgMzU1LjkxNzk2OSBDIDE0NC40NDkyMTkgMzYxLjQwNjI1IDE0Ni4wMzEyNSAzNjQuNDgwNDY5IDE0OC4xMDE1NjIgMzY1LjIwNzAzMSAiLz4KPHBhdGggZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJyZ2IoNDguMjM0NTU4JSwgNjguMjM1Nzc5JSwgODYuNjY2ODclKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDE4OS45Njg3NSAzMzUuNTc4MTI1IEMgMTcyLjc2OTUzMSAzMTUuMjMwNDY5IDE3Mi43NzM0MzggMzE1LjM0Mzc1IDE3MC4zMjAzMTIgMzEyLjI1NzgxMiBDIDE2OC40OTYwOTQgMzA5Ljk1NzAzMSAxNjYuODQ3NjU2IDMwOC41MzEyNSAxNjUuMTgzNTk0IDMwOC4wOTc2NTYgQyAxNjIuOTQ5MjE5IDMwNy41NTQ2ODggMTU5LjkwNjI1IDMwOS40MTc5NjkgMTU4LjEwNTQ2OSAzMTQuNzE4NzUgTCAxNTcuMjE0ODQ0IDMxNy42NTYyNSBMIDE3OS4yMzgyODEgMzQzLjY3OTY4OCBDIDE3OS4yMzgyODEgMzQzLjY3OTY4OCAxODcuNjkxNDA2IDM0MS4yNzczNDQgMTg4LjM0Mzc1IDM0MS4xMDkzNzUgQyAxOTEuMTA5Mzc1IDM0MC4zNzEwOTQgMTkyLjExMzI4MSAzMzguMzk4NDM4IDE4OS45Njg3NSAzMzUuNTc4MTI1ICIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigyOC42MjcwMTQlLCA1Ni4wNzkxMDIlLCA4MC4wMDAzMDUlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDEzNi4yMzgyODEgMzU2LjAxOTUzMSBDIDEzNy44ODI4MTIgMzU3LjYzMjgxMiAxNDUuOTk2MDk0IDM2NC43MzgyODEgMTQ4LjEwNTQ2OSAzNjUuMTk1MzEyIEMgMTQ2LjAzNTE1NiAzNjQuNDY4NzUgMTQ0LjQ2ODc1IDM2MS4zNDc2NTYgMTQ1LjgwMDc4MSAzNTUuODU1NDY5IEwgMTU4LjEyODkwNiAzMTQuNjM2NzE5IEMgMTYwLjAwMzkwNiAzMDkuMzk0NTMxIDE2Mi45ODQzNzUgMzA3LjU1MDc4MSAxNjUuMTgzNTk0IDMwOC4wOTc2NTYgQyAxNjMuMTY3OTY5IDMwNy4zMjAzMTIgMTUyLjQ4NDM3NSAzMDguODA4NTk0IDE1MC4yMjY1NjIgMzA5LjI0NjA5NCBDIDE0Ny4wMTk1MzEgMzA5Ljg3MTA5NCAxNDUuNzU3ODEyIDMxMS41NjI1IDE0NC44MDQ2ODggMzE0Ljc1IEwgMTM0LjcyNjU2MiAzNDguNDQ1MzEyIEMgMTMzLjc3MzQzOCAzNTEuNjMyODEyIDEzMy44OTg0MzggMzUzLjc0MjE4OCAxMzYuMjM4MjgxIDM1Ni4wMTk1MzEgIi8+Cjwvc3ZnPgo=';
-let editingId=null,curDetail=null,selType='숙소',selPjColor='#1A5FA8';
+let editingId=null,curDetail=null,curPjDetail=null,editingPjId=null,selType='숙소',selPjColor='#1A5FA8';
 let curExtraLists={};
 let pendingPhotos=[],editingExpId=null,editingWwId=null;
 let curPjDetailTab='resources',curResCostMonth=null;
@@ -1657,6 +1661,7 @@ function renderProjects(){
 /* 프로젝트 상세 모달 */
 function showPjDetail(pjId){
   const p=projects.find(x=>x.id===pjId);if(!p)return;
+  curPjDetail=pjId;
   curPjDetailTab='resources';
   document.getElementById('pj-detail-title').textContent=p.Title;
   renderPjDetail(p);openOv('ov-pj-detail');
@@ -2231,12 +2236,32 @@ async function saveResource(){
 }
 
 /* ════ 프로젝트 CRUD ════ */
-function openPjModal(){
-  ['pj-name','pj-bizplay','pj-pm','pj-desc'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('pj-budget').value='';document.getElementById('pj-start').value='';document.getElementById('pj-end').value='';
-  document.getElementById('pj-status').value='진행중';selPjColor='#1A5FA8';
-  document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('sel'));document.querySelector('.cdot').classList.add('sel');
+function openPjModal(pjId){
+  editingPjId=pjId||null;
+  const p=editingPjId?projects.find(x=>x.id===editingPjId):null;
+  document.getElementById('pj-modal-title').textContent=p?'프로젝트 수정':'프로젝트 추가';
+  document.getElementById('pj-name').value=p?.Title||'';
+  document.getElementById('pj-bizplay').value=p?.BizplayName||'';
+  document.getElementById('pj-pm').value=p?.PM||'';
+  document.getElementById('pj-desc').value=p?.Description||'';
+  document.getElementById('pj-budget').value=p?.Budget||'';
+  document.getElementById('pj-start').value=p?.StartDate?p.StartDate.substring(0,10):'';
+  document.getElementById('pj-end').value=p?.EndDate?p.EndDate.substring(0,10):'';
+  document.getElementById('pj-status').value=p?.Status||'진행중';
+  selPjColor=(p&&p.Color)||'#1A5FA8';
+  document.querySelectorAll('.cdot').forEach(d=>d.classList.toggle('sel',d.dataset.color===selPjColor));
   openOv('ov-pj');
+}
+function editPj(){
+  closeOv('ov-pj-detail');
+  openPjModal(curPjDetail);
+}
+async function delPj(){
+  if(!confirm('이 프로젝트를 삭제하시겠습니까? (연결된 리소스/비용 기록은 삭제되지 않고, 소속 프로젝트 연결만 끊깁니다)'))return;
+  showLoader('삭제 중...');
+  try{await deleteListItem(CONFIG.lists.projects,curPjDetail);await loadAll();closeOv('ov-pj-detail');toast('🗑 삭제되었습니다');if(curPage==='projects')renderProjects();else renderDash();}
+  catch(e){toast('❌ 삭제 실패: '+e.message);}
+  finally{hideLoader();}
 }
 function selColor(el){selPjColor=el.dataset.color;document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');}
 async function savePj(){
@@ -2244,8 +2269,10 @@ async function savePj(){
   showLoader('저장 중...');
   try{
     const fields={Title:name,BizplayName:document.getElementById('pj-bizplay').value.trim(),Color:selPjColor,StartDate:document.getElementById('pj-start').value||null,EndDate:document.getElementById('pj-end').value||null,Budget:Number(document.getElementById('pj-budget').value)||0,PM:document.getElementById('pj-pm').value.trim(),Status:document.getElementById('pj-status').value,Description:document.getElementById('pj-desc').value.trim()};
-    await addListItem(CONFIG.lists.projects,fields);await loadAll();closeOv('ov-pj');toast('✅ 프로젝트 추가됨');
-    if(curPage==='projects')renderProjects();
+    if(editingPjId)await updateListItem(CONFIG.lists.projects,editingPjId,fields);
+    else await addListItem(CONFIG.lists.projects,fields);
+    await loadAll();closeOv('ov-pj');toast(editingPjId?'✅ 프로젝트 수정됨':'✅ 프로젝트 추가됨');
+    if(curPage==='projects')renderProjects();else renderDash();
   }catch(e){toast('❌ 저장 실패: '+e.message);}
   finally{hideLoader();}
 }
