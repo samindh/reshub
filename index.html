@@ -538,6 +538,7 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
 #printSheet{display:none}
 @media print{
   @page{ size:A4; margin:0; }
+  html,body{ overflow:visible !important; height:auto !important; }
   body.printing > *:not(#printSheet){ display:none !important; }
   body.printing #printSheet{ display:block !important; }
   .sheet{
