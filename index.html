@@ -1963,14 +1963,22 @@ function showDetail(id){
       x.ResourceType!=='인원' &&
       (x.Assignee===personName||x.Assignee2===personName)
     );
-    const byPj={};matched.forEach(x=>{const pjName=x.ProjectName||'-';if(!byPj[pjName])byPj[pjName]=[];byPj[pjName].push(x);});
-    if(matched.length){
-      personResHtml=`<div style="padding:0 18px 12px"><div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:7px">👤 ${r.Title} 배정 리소스</div><div class="person-res-grid">${matched.map(x=>{const xt=getT(x.ResourceType||x.type);return`<div class="person-res-item" onclick="closeOv('ov-detail');showDetail('${x.id}')"><div class="person-res-icon" style="background:${xt.bg};color:${xt.color}">${iconSvg(xt,13)}</div><div><div class="person-res-name">${x.Title}</div><div class="person-res-type">${xt.id}</div></div></div>`;}).join('')}</div></div>`;
-    }
-    /* 지급 작업복 */
     const wwItems=workwearItems.filter(w=>w.AssignedTo===personName);
-    if(wwItems.length){
-      personResHtml+=`<div style="padding:0 18px 12px"><div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:7px">👕 지급 작업복</div>${wwItems.map(w=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-100);font-size:11px"><span style="flex:1;font-weight:700">${w.Title}</span><span style="color:var(--gray-500)">${w.Size||'-'}</span><span style="color:var(--gray-400);font-size:10px">${fmt(w.IssueDate)}</span></div>`).join('')}</div>`;
+    const PERSON_RES_GROUPS=[
+      {label:'숙소·차량',types:['숙소','차량']},
+      {label:'IT기기',types:['노트북','모니터','인터넷','소프트웨어']},
+      {label:'장비·비품',types:['장비','비품']},
+      {label:'법인카드',types:['법인카드']},
+      {label:'안전용품',types:['안전용품']},
+      {label:'기타',types:['기타']}
+    ];
+    const grouped=PERSON_RES_GROUPS.map(g=>({label:g.label,items:matched.filter(x=>g.types.includes(x.ResourceType||x.type))})).filter(g=>g.items.length||(g.label==='안전용품'&&wwItems.length));
+    if(grouped.length){
+      personResHtml=`<div style="padding:0 18px 12px"><div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:7px">👤 ${r.Title} 배정 리소스</div>${grouped.map(g=>{
+        const resCards=g.items.map(x=>{const xt=getT(x.ResourceType||x.type);return`<div class="person-res-item" onclick="closeOv('ov-detail');showDetail('${x.id}')"><div class="person-res-icon" style="background:${xt.bg};color:${xt.color}">${iconSvg(xt,13)}</div><div><div class="person-res-name">${x.Title}</div><div class="person-res-type">${xt.id}</div></div></div>`;}).join('');
+        const wwCards=g.label==='안전용품'?wwItems.map(w=>`<div class="person-res-item"><div class="person-res-icon" style="background:var(--gray-100);color:var(--gray-600)">👕</div><div><div class="person-res-name">${w.Title}</div><div class="person-res-type">${w.Size||'작업복'}</div></div></div>`).join(''):'';
+        return`<div style="margin-bottom:10px"><div style="font-size:10.5px;font-weight:700;color:var(--gray-500);margin-bottom:5px">${g.label}</div><div class="person-res-grid">${resCards}${wwCards}</div></div>`;
+      }).join('')}</div>`;
     }
   }
   /* 차량/숙소 비용 탭 */
