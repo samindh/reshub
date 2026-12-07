@@ -1590,7 +1590,7 @@ function renderStickers(){
     : `<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>대상 리소스가 없습니다</p></div>`;
   renderStickerFilterBar();
 }
-function printStickers(ids){
+async function printStickers(ids){
   const list=ids&&ids.length?ids:Array.from(stickerPicked);
   if(list.length===0){ toast('선택된 리소스가 없습니다'); return; }
   const perSheet=LABEL_GRID.cols*LABEL_GRID.rows;
@@ -1630,6 +1630,8 @@ function printStickers(ids){
     const canvas=qrCanvas(resourceDeepLink(id),220);
     if(canvas) slot.appendChild(canvas);
   });
+  const logoImgs=Array.from(buffer.querySelectorAll('img.st-logo'));
+  await Promise.all(logoImgs.map(img=>img.decode?img.decode().catch(()=>{}):new Promise(res=>{if(img.complete)res();else{img.onload=res;img.onerror=res;}})));
   document.body.classList.add('printing');
   try{ window.print(); }catch(e){}
   let cleaned=false;
