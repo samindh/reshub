@@ -792,11 +792,11 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
       <div class="fg"><label class="flabel">이름 *</label><input class="fc" id="f-name" placeholder="예: 레카 스캐너 P40"></div>
       <div class="fg"><label class="flabel">프로젝트 *</label><select class="fc" id="f-project"></select></div>
     </div>
-    <div class="frow">
-      <div class="fg"><label class="flabel">상태</label><select class="fc" id="f-status"><option value="사용중">사용중</option><option value="사용가능">사용가능</option><option value="점검중">점검중</option></select></div>
+    <div class="fg"><label class="flabel">상태</label><select class="fc" id="f-status"><option value="사용중">사용중</option><option value="사용가능">사용가능</option><option value="점검중">점검중</option></select></div>
+    <div class="frow" id="fg-assignee-row">
       <div class="fg"><label class="flabel">담당자(정)</label><input class="fc" id="f-assignee" placeholder="홍길동"></div>
+      <div class="fg"><label class="flabel">담당자(부)</label><input class="fc" id="f-assignee2" placeholder="부담당자 (선택)"></div>
     </div>
-    <div class="fg"><label class="flabel">담당자(부)</label><input class="fc" id="f-assignee2" placeholder="부담당자 (선택)"></div>
     <div class="frow" id="fg-cost-row">
       <div class="fg"><label class="flabel">단가</label><input class="fc" id="f-cost" type="number" placeholder="0"></div>
       <div class="fg"><label class="flabel">단가 단위</label><select class="fc" id="f-costunit"><option value="월">월</option><option value="일">일</option><option value="건">건</option></select></div>
@@ -804,6 +804,9 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
     <div class="frow" id="fg-contract-row">
       <div class="fg"><label class="flabel" id="lbl-cstart">계약 시작일</label><input class="fc" id="f-cstart" type="date"></div>
       <div class="fg"><label class="flabel" id="lbl-cend">계약 종료일</label><input class="fc" id="f-cend" type="date"></div>
+    </div>
+    <div class="frow" id="fg-hiredate-row" style="display:none">
+      <div class="fg"><label class="flabel">입사일</label><input class="fc" id="f-hiredate" type="date"></div>
     </div>
     <div class="fg"><label class="flabel">메모</label><textarea class="fc" id="f-details" rows="2" placeholder="위치, 차량번호, 기타..."></textarea></div>
     <div id="extra-fields-wrap"></div>
@@ -1977,10 +1980,8 @@ function showDetail(id){
   }
   /* 기본 속성 */
   const baseAttrs=isPersonnel?`
-    <div class="attr-item"><div class="attr-label">담당자(정)</div><div class="attr-val">${r.Assignee||'-'}</div></div>
-    <div class="attr-item"><div class="attr-label">담당자(부)</div><div class="attr-val">${r.Assignee2||'-'}</div></div>
-    <div class="attr-item"><div class="attr-label">사진</div><div class="attr-val">${photos.length}장</div></div>
-    <div class="attr-item"><div class="attr-label">등록일</div><div class="attr-val">${fmt(r.Created)}</div></div>`:
+    <div class="attr-item"><div class="attr-label">입사일</div><div class="attr-val">${r.HireDate?fmt(r.HireDate):'-'}</div></div>
+    <div class="attr-item"><div class="attr-label">사진</div><div class="attr-val">${photos.length}장</div></div>`:
     `<div class="attr-item"><div class="attr-label">담당자(정)</div><div class="attr-val">${r.Assignee||'-'}</div></div>
     <div class="attr-item"><div class="attr-label">담당자(부)</div><div class="attr-val">${r.Assignee2||'-'}</div></div>
     <div class="attr-item"><div class="attr-label">단가</div><div class="attr-val">${r.UnitCost?fmtMoney(r.UnitCost)+'/'+r.CostUnit:'-'}</div></div>
@@ -2066,9 +2067,12 @@ function editRes(){
   document.getElementById('f-costunit').value=r.CostUnit||'월';
   document.getElementById('f-cstart').value=r.ContractStart?.substring(0,10)||'';
   document.getElementById('f-cend').value=r.ContractEnd?.substring(0,10)||'';
+  document.getElementById('f-hiredate').value=r.HireDate?.substring(0,10)||'';
   document.getElementById('f-details').value=r.Details||'';
   document.getElementById('fg-cost-row').style.display=selType==='인원'?'none':'grid';
   document.getElementById('fg-contract-row').style.display=selType==='인원'?'none':'grid';
+  document.getElementById('fg-assignee-row').style.display=selType==='인원'?'none':'grid';
+  document.getElementById('fg-hiredate-row').style.display=selType==='인원'?'grid':'none';
   applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display=selType==='장비'?'block':'none';
   let extraObj={};try{extraObj=JSON.parse(r.ExtraFields||'{}');}catch(e){}
@@ -2094,6 +2098,8 @@ function selTypeClick(id,el){
   document.querySelectorAll('.tchip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');
   document.getElementById('fg-cost-row').style.display=id==='인원'?'none':'grid';
   document.getElementById('fg-contract-row').style.display=id==='인원'?'none':'grid';
+  document.getElementById('fg-assignee-row').style.display=id==='인원'?'none':'grid';
+  document.getElementById('fg-hiredate-row').style.display=id==='인원'?'grid':'none';
   applyContractLabels(id);
   document.getElementById('equip-mode-wrap').style.display=id==='장비'?'block':'none';
   renderExtraFields(id);
@@ -2109,9 +2115,11 @@ function openAddModal(){
   ['f-name','f-assignee','f-assignee2','f-details','f-cost'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-status').value='사용중';
   document.getElementById('f-costunit').value='월';
-  document.getElementById('f-cstart').value='';document.getElementById('f-cend').value='';
+  document.getElementById('f-cstart').value='';document.getElementById('f-cend').value='';document.getElementById('f-hiredate').value='';
   document.getElementById('fg-cost-row').style.display='grid';
   document.getElementById('fg-contract-row').style.display='grid';
+  document.getElementById('fg-assignee-row').style.display='grid';
+  document.getElementById('fg-hiredate-row').style.display='none';
   applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display='none';
   document.getElementById('existing-equip-wrap').style.display='none';
@@ -2234,6 +2242,8 @@ async function saveResource(){
       fields.CostUnit=document.getElementById('f-costunit').value;
       fields.ContractStart=document.getElementById('f-cstart').value||null;
       fields.ContractEnd=document.getElementById('f-cend').value||null;
+    } else {
+      fields.HireDate=document.getElementById('f-hiredate').value||null;
     }
     if(editingId)await updateListItem(CONFIG.lists.resources,editingId,fields);
     else await addListItem(CONFIG.lists.resources,fields);
