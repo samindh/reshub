@@ -300,7 +300,7 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
 .upload-zone p{font-size:12px;color:var(--gray-500);font-weight:500}
 .upload-zone span{font-size:10px;color:var(--gray-400)}
 /* 비용 요약 카드 */
-.exp-summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.exp-summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
 .exp-summary-card{background:var(--gray-50);border-radius:var(--radius-md);padding:10px 12px}
 .exp-summary-label{font-size:9px;color:var(--gray-500);font-weight:700;text-transform:uppercase;margin-bottom:4px}
 .exp-summary-val{font-size:14px;font-weight:800;color:var(--gray-800)}
@@ -1716,7 +1716,6 @@ function renderPjDetail(p){
       <div class="exp-summary-grid">
         <div class="exp-summary-card"><div class="exp-summary-label">총 지출</div><div class="exp-summary-val">${fmtW(spent)}</div></div>
         <div class="exp-summary-card"><div class="exp-summary-label">건수</div><div class="exp-summary-val">${pjExp.length}건</div></div>
-        <div class="exp-summary-card"><div class="exp-summary-label">잔여예산</div><div class="exp-summary-val">${budget?fmtW(budget-spent):'-'}</div></div>
       </div>
       <div style="font-size:11px;font-weight:700;color:var(--gray-600);margin-bottom:6px">월별 지출</div>
       <div class="month-chart">${months6.map((m,i)=>{const h=Math.max(Math.round((monthAmts[i]/maxA)*68),monthAmts[i]>0?2:0);return`<div class="month-bar-wrap"><div class="month-bar" style="height:${h}px"></div><div class="month-label">${m.slice(5)}월</div></div>`;}).join('')}</div>
