@@ -795,7 +795,7 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
     <div class="fg"><label class="flabel">상태</label><select class="fc" id="f-status"><option value="사용중">사용중</option><option value="사용가능">사용가능</option><option value="점검중">점검중</option></select></div>
     <div class="frow" id="fg-assignee-row">
       <div class="fg"><label class="flabel">담당자(정)</label><input class="fc" id="f-assignee" placeholder="홍길동"></div>
-      <div class="fg"><label class="flabel">담당자(부)</label><input class="fc" id="f-assignee2" placeholder="부담당자 (선택)"></div>
+      <div class="fg" id="f-assignee2-wrap"><label class="flabel">담당자(부)</label><input class="fc" id="f-assignee2" placeholder="부담당자 (선택)"></div>
     </div>
     <div class="frow" id="fg-cost-row">
       <div class="fg"><label class="flabel">단가</label><input class="fc" id="f-cost" type="number" placeholder="0"></div>
@@ -803,7 +803,7 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
     </div>
     <div class="frow" id="fg-contract-row">
       <div class="fg"><label class="flabel" id="lbl-cstart">계약 시작일</label><input class="fc" id="f-cstart" type="date"></div>
-      <div class="fg"><label class="flabel" id="lbl-cend">계약 종료일</label><input class="fc" id="f-cend" type="date"></div>
+      <div class="fg" id="fg-cend-wrap"><label class="flabel" id="lbl-cend">계약 종료일</label><input class="fc" id="f-cend" type="date"></div>
     </div>
     <div class="frow" id="fg-hiredate-row" style="display:none">
       <div class="fg"><label class="flabel">입사일</label><input class="fc" id="f-hiredate" type="date"></div>
@@ -1042,6 +1042,10 @@ function nextAssetNo(type){
 
 /* 장비 추가 속성 */
 const EXTRA_FIELDS={
+  '노트북':[
+    {id:'location',label:'사용위치',type:'text',placeholder:'예: 본사 3층, 현장사무실'},
+    {id:'grade',label:'성능등급',type:'select',options:['A급','B급','C급']},
+  ],
   '장비':[
     {id:'subtype',label:'장비 종류',type:'select',options:['스캐너','광파기','악세서리','기타장비']},
     {id:'spec',label:'규격/모델명',type:'text',placeholder:'예: Leica ScanStation P40'},
@@ -1059,7 +1063,7 @@ const EXTRA_FIELDS={
 
 /* ════ 유틸 ════ */
 const getT=id=>TYPES.find(t=>t.id===id)||TYPES[TYPES.length-1];
-function contractLabels(type){return ['숙소','차량','장비','비품'].includes(type)?{start:'시작일',end:'종료일'}:{start:'계약 시작일',end:'계약 종료일'};}
+function contractLabels(type){if(type==='노트북')return{start:'구매일',end:'종료일'};return ['숙소','차량','장비','비품'].includes(type)?{start:'시작일',end:'종료일'}:{start:'계약 시작일',end:'계약 종료일'};}
 function applyContractLabels(type){const cl=contractLabels(type);const ls=document.getElementById('lbl-cstart'),le=document.getElementById('lbl-cend');if(ls)ls.textContent=cl.start;if(le)le.textContent=cl.end;}
 const getPj=id=>projects.find(p=>p.id===id)||projects.find(p=>p.Title===id);
 const fmt=d=>d?d.substring(0,10).replace(/-/g,'.'):'';
@@ -1494,12 +1498,14 @@ function makeCard(r){
   const pj=getPj(r.ProjectName||r.project);
   const photo=r.PhotoUrl?`<img class="card-photo" src="${r.PhotoUrl.split('\n')[0]}" alt="사진" loading="lazy" data-raw="${r.PhotoUrl.split('\n')[0]}" onerror="onPhotoImgError(this,this.dataset.raw)">`:`<div class="card-photo-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
   const a2=r.Assignee2?` / ${r.Assignee2}`:'';
+  let cardExtra={};try{cardExtra=JSON.parse(r.ExtraFields||'{}');}catch(e){}
   return`<div class="res-card" onclick="showDetail('${r.id}')">
     ${photo}
     <div class="card-body">
       <div class="card-top"><div class="res-icon" style="background:${t.bg};color:${t.color}">${iconSvg(t)}</div>${badge(r.Status||'사용중')}</div>
       <div class="card-name">${r.Title||r.name}</div>
       <div class="card-meta">${t.id}${r.Assignee?' · '+(r.Assignee+a2):''}</div>
+      ${cardExtra.location?`<div class="card-meta" style="color:var(--gray-400)">📍 ${cardExtra.location}</div>`:''}
       ${pj?`<div class="card-pj"><span class="pj-dot" style="background:${pj.Color||'#888'}"></span>${pj.Title}</div>`:''}
       ${ddayBadge(r.ContractEnd)}
     </div>
@@ -1516,10 +1522,19 @@ function renderResources(){
   if(curView==='card'){
     document.getElementById('res-cards').innerHTML=list.length?list.map(makeCard).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>리소스가 없습니다</p></div>`;
   }else{
+    const isLaptopFilter=curFilter==='노트북';
+    const theadEl=document.querySelector('#page-resources .table thead');
+    if(theadEl) theadEl.innerHTML=isLaptopFilter
+      ?'<tr><th>유형</th><th>이름</th><th>프로젝트</th><th>상태</th><th>담당자(정)</th><th>단가</th><th>사용위치</th><th>구매일</th><th>잔여일</th></tr>'
+      :'<tr><th>유형</th><th>이름</th><th>프로젝트</th><th>상태</th><th>담당자(정)</th><th>단가</th><th>계약종료</th><th>잔여일</th></tr>';
     document.getElementById('res-tbody').innerHTML=list.map(r=>{
       const t=getT(r.ResourceType||r.type),pj=getPj(r.ProjectName||r.project);
       const d=calcDday(r.ContractEnd);
       const dStr=d===null?'-':d<0?`<span style="color:var(--gray-400)">만료</span>`:d<=7?`<span style="color:var(--red);font-weight:700">D-${d}</span>`:d<=30?`<span style="color:var(--amber);font-weight:700">D-${d}</span>`:`D-${d}`;
+      let rowExtra={};try{rowExtra=JSON.parse(r.ExtraFields||'{}');}catch(e){}
+      const tailCells=isLaptopFilter
+        ?`<td style="color:var(--gray-600)">${rowExtra.location||'-'}</td><td style="color:var(--gray-500)">${fmt(r.ContractStart)||'-'}</td><td>${dStr}</td>`
+        :`<td style="color:var(--gray-500)">${fmt(r.ContractEnd)||'-'}</td><td>${dStr}</td>`;
       return`<tr onclick="showDetail('${r.id}')">
         <td><span style="display:inline-flex;align-items:center;gap:4px;color:${t.color}">${iconSvg(t,13)}${t.id}</span></td>
         <td style="font-weight:700">${r.Title||''}</td>
@@ -1527,8 +1542,7 @@ function renderResources(){
         <td>${badge(r.Status||'사용중')}</td>
         <td>${r.Assignee?`<div class="av">${r.Assignee[0]}</div>`:'-'}</td>
         <td style="color:var(--gray-600)">${r.UnitCost?fmtMoney(r.UnitCost)+' / '+r.CostUnit:'-'}</td>
-        <td style="color:var(--gray-500)">${fmt(r.ContractEnd)||'-'}</td>
-        <td>${dStr}</td>
+        ${tailCells}
       </tr>`;
     }).join('');
   }
@@ -2133,6 +2147,8 @@ function editRes(){
   document.getElementById('fg-contract-row').style.display=selType==='인원'?'none':'grid';
   document.getElementById('fg-assignee-row').style.display=selType==='인원'?'none':'grid';
   document.getElementById('fg-hiredate-row').style.display=selType==='인원'?'grid':'none';
+  document.getElementById('f-assignee2-wrap').style.display=selType==='노트북'?'none':'block';
+  document.getElementById('fg-cend-wrap').style.display=selType==='노트북'?'none':'block';
   applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display=selType==='장비'?'block':'none';
   let extraObj={};try{extraObj=JSON.parse(r.ExtraFields||'{}');}catch(e){}
@@ -2160,6 +2176,8 @@ function selTypeClick(id,el){
   document.getElementById('fg-contract-row').style.display=id==='인원'?'none':'grid';
   document.getElementById('fg-assignee-row').style.display=id==='인원'?'none':'grid';
   document.getElementById('fg-hiredate-row').style.display=id==='인원'?'grid':'none';
+  document.getElementById('f-assignee2-wrap').style.display=id==='노트북'?'none':'block';
+  document.getElementById('fg-cend-wrap').style.display=id==='노트북'?'none':'block';
   applyContractLabels(id);
   document.getElementById('equip-mode-wrap').style.display=id==='장비'?'block':'none';
   renderExtraFields(id);
@@ -2180,6 +2198,8 @@ function openAddModal(){
   document.getElementById('fg-contract-row').style.display='grid';
   document.getElementById('fg-assignee-row').style.display='grid';
   document.getElementById('fg-hiredate-row').style.display='none';
+  document.getElementById('f-assignee2-wrap').style.display='block';
+  document.getElementById('fg-cend-wrap').style.display='block';
   applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display='none';
   document.getElementById('existing-equip-wrap').style.display='none';
