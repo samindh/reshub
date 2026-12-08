@@ -1005,7 +1005,7 @@ const SCOPES=['https://graph.microsoft.com/Sites.ReadWrite.All','https://graph.m
 /* ════ 전역 상태 ════ */
 let currentUser=null,siteId=null;
 let projects=[],resources=[],expenses=[],workwearItems=[];
-let curPage='dashboard',curFilter='전체',curView='card';
+let curPage='dashboard',curFilter='전체',curView='card',curEquipGroup=null;
   let curExpMonthFilter='',curExpCatFilter='';
 let curStickerFilter='전체',stickerPicked=new Set();
 const LABEL_GRID={left:9,top:12,lw:61.67,lh:30,colgap:3.5,rowgap:0,cols:3,rows:9}; // 신규 라벨지 실측값 (27칸)
@@ -1047,10 +1047,10 @@ const EXTRA_FIELDS={
     {id:'grade',label:'성능등급',type:'select',options:['A급','B급','C급']},
   ],
   '장비':[
-    {id:'subtype',label:'장비 종류',type:'select',options:['스캐너','광파기','악세서리','기타장비']},
+    {id:'subtype',label:'장비 종류',type:'select',options:['스캐너','광파기','PDA','악세서리','기타장비']},
     {id:'spec',label:'규격/모델명',type:'text',placeholder:'예: Leica ScanStation P40'},
     {id:'serial',label:'시리얼번호',type:'text',placeholder:'예: SN-12345'},
-    {id:'purchaseDate',label:'구입시기',type:'month',placeholder:''},
+    {id:'purchaseDate',label:'구매일',type:'month',placeholder:''},
     {id:'calibDate',label:'검교정일',type:'month',placeholder:''},
   ],  '소프트웨어':[    {id:'itemName',label:'품목/모델명',type:'text',placeholder:'예: 사무용 의자, HP 프린터 M126'},    {id:'quantity',label:'수량',type:'number',placeholder:'예: 5'},    {id:'assetNo',label:'관리번호(자산번호)',type:'text',placeholder:'예: AS-2026-001'},    {id:'vendor',label:'구매처',type:'text',placeholder:'예: 쿠팡, ㅇㅇ문구'},    {id:'purchaseDate',label:'구매일',type:'date',placeholder:''},    {id:'price',label:'가격',type:'number',placeholder:'구매 가격(원)'},    {id:'location',label:'보관위치',type:'text',placeholder:'예: 본사 3층 창고'},  ],  '비품':[    {id:'itemName',label:'품목/모델명',type:'text',placeholder:'예: 사무용 의자, HP 프린터 M126'},    {id:'quantity',label:'수량',type:'number',placeholder:'예: 5'},    {id:'assetNo',label:'관리번호(자산번호)',type:'text',placeholder:'예: AS-2026-001'},    {id:'vendor',label:'구매처',type:'text',placeholder:'예: 쿠팡, ㅇㅇ문구'},    {id:'purchaseDate',label:'구매일',type:'date',placeholder:''},    {id:'price',label:'가격',type:'number',placeholder:'구매 가격(원)'},    {id:'location',label:'보관위치',type:'text',placeholder:'예: 본사 3층 창고'},  ],
   '차량':[
@@ -1513,6 +1513,22 @@ function makeCard(r){
 }
 
 /* ════ 리소스 페이지 ════ */
+const EQUIP_GROUPS=[
+  {key:'광파기',label:'광파기',icon:'📡',types:['광파기']},
+  {key:'스캐너',label:'스캐너',icon:'🖨️',types:['스캐너']},
+  {key:'PDA',label:'PDA',icon:'📱',types:['PDA']},
+  {key:'기타',label:'기타',icon:'🔧',types:['악세서리','기타장비']}
+];
+function selEquipGroup(key){curEquipGroup=key;renderResources();}
+function syncEquipName(){
+  if(selType!=='장비') return;
+  const subtype=document.getElementById('ef-subtype')?.value||'';
+  const spec=document.getElementById('ef-spec')?.value||'';
+  const serial=document.getElementById('ef-serial')?.value||'';
+  const auto=[subtype,spec,serial].filter(Boolean).join(' ');
+  const nameEl=document.getElementById('f-name');
+  if(nameEl) nameEl.value=auto;
+}
 function renderResources(){
   const q=document.getElementById('sinp').value.toLowerCase();
   let list=[...resources];
@@ -1520,7 +1536,18 @@ function renderResources(){
   if(q)list=list.filter(r=>(r.Title||'').toLowerCase().includes(q)||(r.Assignee||'').toLowerCase().includes(q));
   document.getElementById('res-count').textContent=`${list.length}개`;
   if(curView==='card'){
-    document.getElementById('res-cards').innerHTML=list.length?list.map(makeCard).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>리소스가 없습니다</p></div>`;
+    if(curFilter==='장비'&&!curEquipGroup){
+      document.getElementById('res-cards').innerHTML=EQUIP_GROUPS.map(g=>{
+        const cnt=list.filter(r=>{let ex={};try{ex=JSON.parse(r.ExtraFields||'{}');}catch(e){}return g.types.includes(ex.subtype||'');}).length;
+        return`<div class="res-card" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 10px;text-align:center" onclick="selEquipGroup('${g.key}')"><div style="font-size:28px;margin-bottom:8px">${g.icon}</div><div style="font-weight:700;font-size:14px">${g.label}</div><div style="font-size:12px;color:var(--gray-500);margin-top:4px">${cnt}개</div></div>`;
+      }).join('');
+    }else if(curFilter==='장비'&&curEquipGroup){
+      const g=EQUIP_GROUPS.find(x=>x.key===curEquipGroup);
+      const filtered=list.filter(r=>{let ex={};try{ex=JSON.parse(r.ExtraFields||'{}');}catch(e){}return g.types.includes(ex.subtype||'');});
+      document.getElementById('res-cards').innerHTML=`<div class="res-card" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:14px 18px;color:var(--blue);font-weight:700" onclick="selEquipGroup(null)">← ${g.label} 전체보기에서 뒤로</div>`+(filtered.length?filtered.map(makeCard).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>리소스가 없습니다</p></div>`);
+    }else{
+      document.getElementById('res-cards').innerHTML=list.length?list.map(makeCard).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>리소스가 없습니다</p></div>`;
+    }
   }else{
     const isLaptopFilter=curFilter==='노트북';
     const theadEl=document.querySelector('#page-resources .table thead');
@@ -1551,7 +1578,7 @@ function renderResources(){
 function renderFilterBar(){
   document.getElementById('filter-bar').innerHTML=['전체',...TYPES.map(t=>t.id)].map(t=>`<span class="fchip ${curFilter===t?'active':''}" onclick="setFilter('${t}')">${t}</span>`).join('');
 }
-function setFilter(t){curFilter=t;renderResources();}
+function setFilter(t){curFilter=t;curEquipGroup=null;renderResources();}
 
 /* ════ 스티커 인쇄 (인원 제외) ════ */
 function resourceDeepLink(id){
@@ -2144,11 +2171,12 @@ function editRes(){
   document.getElementById('f-hiredate').value=r.HireDate?.substring(0,10)||'';
   document.getElementById('f-details').value=r.Details||'';
   document.getElementById('fg-cost-row').style.display=selType==='인원'?'none':'grid';
-  document.getElementById('fg-contract-row').style.display=selType==='인원'?'none':'grid';
+  document.getElementById('fg-contract-row').style.display=(selType==='인원'||selType==='장비')?'none':'grid';
   document.getElementById('fg-assignee-row').style.display=selType==='인원'?'none':'grid';
   document.getElementById('fg-hiredate-row').style.display=selType==='인원'?'grid':'none';
   document.getElementById('f-assignee2-wrap').style.display=selType==='노트북'?'none':'block';
   document.getElementById('fg-cend-wrap').style.display=selType==='노트북'?'none':'block';
+  document.getElementById('f-name').readOnly=selType==='장비';
   applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display=selType==='장비'?'block':'none';
   let extraObj={};try{extraObj=JSON.parse(r.ExtraFields||'{}');}catch(e){}
@@ -2173,11 +2201,13 @@ function selTypeClick(id,el){
   selType=id;
   document.querySelectorAll('.tchip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');
   document.getElementById('fg-cost-row').style.display=id==='인원'?'none':'grid';
-  document.getElementById('fg-contract-row').style.display=id==='인원'?'none':'grid';
+  document.getElementById('fg-contract-row').style.display=(id==='인원'||id==='장비')?'none':'grid';
   document.getElementById('fg-assignee-row').style.display=id==='인원'?'none':'grid';
   document.getElementById('fg-hiredate-row').style.display=id==='인원'?'grid':'none';
   document.getElementById('f-assignee2-wrap').style.display=id==='노트북'?'none':'block';
   document.getElementById('fg-cend-wrap').style.display=id==='노트북'?'none':'block';
+  document.getElementById('f-name').readOnly=id==='장비';
+  if(id==='장비') syncEquipName();
   applyContractLabels(id);
   document.getElementById('equip-mode-wrap').style.display=id==='장비'?'block':'none';
   renderExtraFields(id);
@@ -2200,6 +2230,7 @@ function openAddModal(){
   document.getElementById('fg-hiredate-row').style.display='none';
   document.getElementById('f-assignee2-wrap').style.display='block';
   document.getElementById('fg-cend-wrap').style.display='block';
+  document.getElementById('f-name').readOnly=false;
   applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display='none';
   document.getElementById('existing-equip-wrap').style.display='none';
@@ -2247,8 +2278,8 @@ function renderExtraFields(type,existingExtra={}){
   listFields.forEach(f=>{curExtraLists[f.id]=Array.isArray(existingExtra[f.id])?existingExtra[f.id].slice():[];});
   const rows=scalarFields.map(f=>{
     const val=existingExtra[f.id]||'';
-    if(f.type==='select'){const opts=f.options.map(o=>`<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('');return`<div class="fg"><label class="flabel">${f.label}</label><select class="fc" id="ef-${f.id}"><option value="">선택</option>${opts}</select></div>`;}
-    return`<div class="fg"><label class="flabel">${f.label}</label><input class="fc" id="ef-${f.id}" type="${f.type}" placeholder="${f.placeholder||''}" value="${val}"></div>`;
+    if(f.type==='select'){const opts=f.options.map(o=>`<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('');return`<div class="fg"><label class="flabel">${f.label}</label><select class="fc" id="ef-${f.id}" onchange="syncEquipName()"><option value="">선택</option>${opts}</select></div>`;}
+    return`<div class="fg"><label class="flabel">${f.label}</label><input class="fc" id="ef-${f.id}" type="${f.type}" placeholder="${f.placeholder||''}" value="${val}" oninput="syncEquipName()"></div>`;
   });
   const paired=[];for(let i=0;i<rows.length;i+=2){if(i+1<rows.length)paired.push(`<div class="frow">${rows[i]}${rows[i+1]}</div>`);else paired.push(rows[i]);}
   const scalarBlock=paired.length?`<div class="extra-fields-section"><div class="extra-fields-title">📋 ${type} 전용 속성</div>${paired.join('')}</div>`:'';
@@ -2305,8 +2336,15 @@ function handlePhotos(files){
 }
 function removePhoto(idx){pendingPhotos[idx]=null;document.querySelector(`.preview-item[data-idx="${idx}"]`)?.remove();}
 async function saveResource(){
-  const name=document.getElementById('f-name').value.trim();
-  if(!name){toast('❌ 이름을 입력해주세요');return;}
+  let name=document.getElementById('f-name').value.trim();
+  if(selType==='장비'){
+    const efSubtype=document.getElementById('ef-subtype')?.value||'';
+    const efSpec=document.getElementById('ef-spec')?.value||'';
+    const efSerial=document.getElementById('ef-serial')?.value||'';
+    const autoName=[efSubtype,efSpec,efSerial].filter(Boolean).join(' ');
+    if(autoName){name=autoName;document.getElementById('f-name').value=name;}
+  }
+  if(!name){toast('❌ 이름을 입력해주세요(장비는 종류/규격/시리얼번호 입력 시 자동 생성됩니다)');return;}
   const pjId=document.getElementById('f-project').value;
   if(!pjId){toast('❌ 프로젝트를 선택해주세요');return;}
   document.getElementById('save-btn').disabled=true;showLoader('저장 중...');
