@@ -607,7 +607,7 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
   </div>
   <div class="nav-item" id="nav-workwear" onclick="goPage('workwear')">
     <svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/></svg>
-    작업복 재고<span class="nav-badge" id="nb-w">0</span>
+    안전용품 재고<span class="nav-badge" id="nb-w">0</span>
   </div>
   <div class="nav-item" id="nav-stickers" onclick="goPage('stickers')">
     <svg viewBox="0 0 24 24"><path d="M20.59 13.41L13.42 20.58a2 2 0 01-2.83 0L2.59 12.59a2 2 0 010-2.83l7.17-7.17A2 2 0 0111.17 2H18a2 2 0 012 2v6.83a2 2 0 01-.59 1.41z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
@@ -704,10 +704,14 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
     <div class="page" id="page-workwear">
       <div class="page-content">
         <div class="sec-hd">
-          <span class="sec-title">작업복 재고 관리</span>
-          <button class="btn btn-sm btn-primary" onclick="openAddWorkwearModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>재고 등록</button>
+          <span class="sec-title">안전용품 재고 관리</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="openWwSizeAgg()">📊 사이즈 집계</button>
+            <button class="btn btn-sm btn-primary" onclick="openAddWorkwearModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>재고 등록</button>
+          </div>
         </div>
         <div class="workwear-summary" id="ww-summary"></div>
+        <div class="filter-bar" id="ww-filter-bar"></div>
         <div class="twrap"><div class="tscroll">
           <table class="table"><thead><tr><th>품명</th><th>카테고리</th><th>사이즈</th><th>단가</th><th>총수량</th><th>재고</th><th>지급인원</th><th>불출일</th><th>관리</th></tr></thead>
           <tbody id="ww-tbody"></tbody></table>
@@ -954,14 +958,15 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
 <!-- 모달: 작업복 등록 -->
 <div class="overlay" id="ov-add-ww">
 <div class="modal">
-  <div class="modal-hd"><h2 id="ww-modal-title">작업복 재고 등록</h2><button class="close-btn" onclick="closeOv('ov-add-ww')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="modal-hd"><h2 id="ww-modal-title">안전용품 재고 등록</h2><button class="close-btn" onclick="closeOv('ov-add-ww')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
   <div class="modal-bd">
     <div class="frow">
       <div class="fg"><label class="flabel">품명 *</label><input class="fc" id="ww-name" placeholder="예: 동복 상의"></div>
       <div class="fg"><label class="flabel">카테고리</label>
         <select class="fc" id="ww-category">
-          <option value="상의">상의</option><option value="하의">하의</option>
-          <option value="신발">신발</option><option value="기타">기타</option>
+          <option value="작업복">작업복</option><option value="안전화">안전화</option>
+          <option value="안전벨트">안전벨트</option><option value="안전모">안전모</option>
+          <option value="기타">기타</option>
         </select>
       </div>
     </div>
@@ -980,6 +985,17 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
   <div class="modal-ft">
     <button class="btn" onclick="closeOv('ov-add-ww')">취소</button>
     <button class="btn btn-primary" onclick="saveWorkwear()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>저장</button>
+  </div>
+</div>
+</div>
+
+<!-- 모달: 안전용품 사이즈 집계 -->
+<div class="overlay" id="ov-ww-sizeagg">
+<div class="modal">
+  <div class="modal-hd"><h2>안전용품 사이즈 집계 (대량구매용)</h2><button class="close-btn" onclick="closeOv('ov-ww-sizeagg')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="modal-bd" id="ww-sizeagg-body" style="font-size:12.5px"></div>
+  <div class="modal-ft">
+    <button class="btn btn-primary" onclick="closeOv('ov-ww-sizeagg')">닫기</button>
   </div>
 </div>
 </div>
@@ -1005,7 +1021,7 @@ const SCOPES=['https://graph.microsoft.com/Sites.ReadWrite.All','https://graph.m
 /* ════ 전역 상태 ════ */
 let currentUser=null,siteId=null;
 let projects=[],resources=[],expenses=[],workwearItems=[];
-let curPage='dashboard',curFilter='전체',curView='card',curEquipGroup=null,curSwGroup=null,curBipumGroup=null;
+let curPage='dashboard',curFilter='전체',curView='card',curEquipGroup=null,curSwGroup=null,curBipumGroup=null,curWwGroup='전체';
   let curExpMonthFilter='',curExpCatFilter='';
 let curStickerFilter='전체',stickerPicked=new Set();
 const LABEL_GRID={left:9,top:12,lw:61.67,lh:30,colgap:3.5,rowgap:0,cols:3,rows:9}; // 신규 라벨지 실측값 (27칸)
@@ -1042,6 +1058,11 @@ function nextAssetNo(type){
 
 /* 장비 추가 속성 */
 const EXTRA_FIELDS={
+  '인원':[
+    {id:'topSize',label:'작업복 상의 사이즈',type:'text',placeholder:'예: 100, L'},
+    {id:'bottomSize',label:'작업복 하의 사이즈',type:'text',placeholder:'예: 32, L'},
+    {id:'shoeSize',label:'안전화 사이즈',type:'text',placeholder:'예: 270'},
+  ],
   '노트북':[
     {id:'location',label:'사용위치',type:'text',placeholder:'예: 본사 3층, 현장사무실'},
     {id:'grade',label:'성능등급',type:'select',options:['A급','B급','C급']},
@@ -1296,7 +1317,7 @@ function goPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   setNav('nav-'+page);curPage=page;curFilter='전체';curExpMonthFilter='';curExpCatFilter='';
-  const titles={dashboard:'대시보드',resources:'전체 리소스',projects:'프로젝트 목록',expenses:'비용 관리',workwear:'작업복 재고',timeline:'타임라인',stickers:'스티커 인쇄'};
+  const titles={dashboard:'대시보드',resources:'전체 리소스',projects:'프로젝트 목록',expenses:'비용 관리',workwear:'안전용품 재고',timeline:'타임라인',stickers:'스티커 인쇄'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   if(page==='dashboard') renderDash();
   if(page==='resources') renderResources();
@@ -2618,18 +2639,44 @@ function doParseExcel(file){
   });
 }
 
-/* ════ 작업복 재고 ════ */
+/* ════ 안전용품 재고 ════ */
+const WORKWEAR_GROUPS=[
+  {key:'작업복',label:'작업복',icon:'🥼'},
+  {key:'안전화',label:'안전화',icon:'👢'},
+  {key:'안전벨트',label:'안전벨트',icon:'🦺'},
+  {key:'안전모',label:'안전모',icon:'⛑️'},
+  {key:'기타',label:'기타',icon:'📦'}
+];
+function classifyWorkwear(w){
+  const cat=w.Category||'';
+  if(['작업복','상의','하의'].includes(cat))return'작업복';
+  if(['안전화','신발'].includes(cat))return'안전화';
+  if(cat==='안전벨트')return'안전벨트';
+  if(cat==='안전모')return'안전모';
+  return'기타';
+}
+function setWwGroup(key){curWwGroup=key;renderWorkwear();}
+function renderWwFilterBar(){
+  const counts=Object.fromEntries(WORKWEAR_GROUPS.map(g=>[g.key,workwearItems.filter(w=>classifyWorkwear(w)===g.key).length]));
+  document.getElementById('ww-filter-bar').innerHTML=['전체',...WORKWEAR_GROUPS.map(g=>g.key)].map(k=>{
+    const cnt=k==='전체'?workwearItems.length:counts[k];
+    const g=WORKWEAR_GROUPS.find(x=>x.key===k);
+    return`<span class="fchip ${curWwGroup===k?'active':''}" onclick="setWwGroup('${k}')">${g?g.icon+' ':''}${k} ${cnt}</span>`;
+  }).join('');
+}
 function renderWorkwear(){
+  renderWwFilterBar();
+  const list=curWwGroup==='전체'?workwearItems:workwearItems.filter(w=>classifyWorkwear(w)===curWwGroup);
   const total=workwearItems.length;
   const issued=workwearItems.filter(w=>w.AssignedTo).length;
   const stock=workwearItems.reduce((s,w)=>s+Number(w.Stock||w.TotalQty||0),0);
-  const cats=[...new Set(workwearItems.map(w=>w.Category||'기타'))];
+  const cats=[...new Set(workwearItems.map(w=>classifyWorkwear(w)))];
   document.getElementById('ww-summary').innerHTML=`
-    <div class="ww-card"><div class="ww-label">총 품목</div><div class="ww-val">${total}</div><div class="ww-sub">등록된 작업복</div></div>
+    <div class="ww-card"><div class="ww-label">총 품목</div><div class="ww-val">${total}</div><div class="ww-sub">등록된 안전용품</div></div>
     <div class="ww-card"><div class="ww-label">지급됨</div><div class="ww-val" style="color:var(--amber)">${issued}</div><div class="ww-sub">인원 배정</div></div>
     <div class="ww-card"><div class="ww-label">재고 수량</div><div class="ww-val" style="color:var(--green)">${stock}</div><div class="ww-sub">보유 재고</div></div>
     <div class="ww-card"><div class="ww-label">카테고리</div><div class="ww-val">${cats.length}</div><div class="ww-sub">종류</div></div>`;
-  document.getElementById('ww-tbody').innerHTML=workwearItems.length?workwearItems.map(w=>`<tr>
+  document.getElementById('ww-tbody').innerHTML=list.length?list.map(w=>`<tr>
     <td style="font-weight:700">${w.Title||'-'}</td>
     <td><span class="sbadge s-av">${w.Category||'-'}</span></td>
     <td>${w.Size||'-'}</td>
@@ -2641,15 +2688,37 @@ function renderWorkwear(){
     <td style="white-space:nowrap">
       <button class="btn btn-xs btn-danger" onclick="delWorkwear('${w.id}')"><svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" fill="none"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
     </td>
-  </tr>`).join(''):`<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--gray-400)">등록된 작업복이 없습니다</td></tr>`;
+  </tr>`).join(''):`<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--gray-400)">등록된 안전용품이 없습니다</td></tr>`;
+}
+function openWwSizeAgg(){renderWwSizeAgg();openOv('ov-ww-sizeagg');}
+function renderWwSizeAgg(){
+  const people=resources.filter(r=>r.ResourceType==='인원');
+  const agg={top:{},bottom:{},shoe:{}};
+  people.forEach(p=>{
+    let ex={};try{ex=JSON.parse(p.ExtraFields||'{}');}catch(e){}
+    if(ex.topSize)agg.top[ex.topSize]=(agg.top[ex.topSize]||0)+1;
+    if(ex.bottomSize)agg.bottom[ex.bottomSize]=(agg.bottom[ex.bottomSize]||0)+1;
+    if(ex.shoeSize)agg.shoe[ex.shoeSize]=(agg.shoe[ex.shoeSize]||0)+1;
+  });
+  const section=(title,icon,data)=>{
+    const sizes=Object.keys(data).sort();
+    const rows=sizes.length?sizes.map(s=>`<tr><td>${s}</td><td style="text-align:right;font-weight:700">${data[s]}명</td></tr>`).join(''):`<tr><td colspan="2" style="text-align:center;color:var(--gray-400);padding:10px">등록된 사이즈 없음</td></tr>`;
+    const totalN=Object.values(data).reduce((a,b)=>a+b,0);
+    return`<div style="margin-bottom:16px"><div style="font-weight:700;margin-bottom:6px">${icon} ${title} <span style="color:var(--gray-500);font-weight:500">(전체 ${totalN}명)</span></div><table class="table"><thead><tr><th>사이즈</th><th style="text-align:right">인원수</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  };
+  document.getElementById('ww-sizeagg-body').innerHTML=
+    `<div style="color:var(--gray-500);margin-bottom:12px;font-size:11.5px">※ 인원 정보에 등록된 사이즈를 기준으로 집계합니다. 대량구매 시 참고하세요.</div>`+
+    section('작업복 상의','👕',agg.top)+
+    section('작업복 하의','👖',agg.bottom)+
+    section('안전화','👢',agg.shoe);
 }
 function openAddWorkwearModal(){
   editingWwId=null;
-  document.getElementById('ww-modal-title').textContent='작업복 재고 등록';
+  document.getElementById('ww-modal-title').textContent='안전용품 재고 등록';
   ['ww-name','ww-size','ww-assignedto','ww-notes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ww-price').value='';document.getElementById('ww-totalqty').value='';
   document.getElementById('ww-purchasedate').value='';document.getElementById('ww-issuedate').value='';
-  document.getElementById('ww-category').value='상의';
+  document.getElementById('ww-category').value='작업복';
   openOv('ov-add-ww');
 }
 async function saveWorkwear(){
@@ -2659,13 +2728,13 @@ async function saveWorkwear(){
     const totalQty=Number(document.getElementById('ww-totalqty').value)||0;
     const assigned=document.getElementById('ww-assignedto').value.trim();
     const fields={Title:name,Category:document.getElementById('ww-category').value,Size:document.getElementById('ww-size').value.trim(),Price:Number(document.getElementById('ww-price').value)||0,TotalQty:totalQty,Stock:assigned?Math.max(0,totalQty-1):totalQty,PurchaseDate:document.getElementById('ww-purchasedate').value||null,AssignedTo:assigned,IssueDate:document.getElementById('ww-issuedate').value||null,Notes:document.getElementById('ww-notes').value.trim()};
-    await addListItem(CONFIG.lists.workwear,fields);await loadAll();closeOv('ov-add-ww');toast('✅ 작업복 등록 완료');
+    await addListItem(CONFIG.lists.workwear,fields);await loadAll();closeOv('ov-add-ww');toast('✅ 안전용품 등록 완료');
     if(curPage==='workwear')renderWorkwear();
   }catch(e){toast('❌ 저장 실패: '+e.message);}
   finally{hideLoader();}
 }
 async function delWorkwear(wwId){
-  if(!confirm('이 작업복 항목을 삭제하시겠습니까?'))return;
+  if(!confirm('이 안전용품 항목을 삭제하시겠습니까?'))return;
   showLoader('삭제 중...');
   try{await deleteListItem(CONFIG.lists.workwear,wwId);await loadAll();toast('🗑 삭제되었습니다');if(curPage==='workwear')renderWorkwear();}
   catch(e){toast('❌ 삭제 실패: '+e.message);}
