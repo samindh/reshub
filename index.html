@@ -1527,7 +1527,8 @@ const SW_GROUPS=[
   {key:'기타',label:'기타',icon:'💿'}
 ];
 function classifySoftware(r){
-  const name=(r.Title||'').toLowerCase();
+  let ex={};try{ex=JSON.parse(r.ExtraFields||'{}');}catch(e){}
+  const name=((ex.licenseName||'')+' '+(r.Title||'')).toLowerCase();
   if(name.includes('cad')) return 'CAD';
   if(name.includes('cyclone')) return 'Cyclone';
   return '기타';
