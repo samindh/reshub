@@ -906,7 +906,10 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
           <option value="전기료">전기료</option>
           <option value="가스료">가스료</option>
           <option value="인건비">인건비</option>
-          <option value="차량유지비">차량유지비</option>
+          <option value="주유비">주유비</option>
+          <option value="정비비용">정비비용</option>
+          <option value="세차비">세차비</option>
+          <option value="차량유지비">차량유지비(기타)</option>
           <option value="공과금">공과금</option>
           <option value="기타">기타</option>
         </select>
@@ -1986,7 +1989,7 @@ function showDetail(id){
       const listSectionsHtml=listDefs.map(f=>{
         const items=Array.isArray(extra[f.id])?extra[f.id].slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')):[];
         if(!items.length)return'';
-        return`<div style="margin-top:8px"><div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:5px">🔧 ${f.label}</div>${items.map(it=>`<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-100);font-size:11.5px"><span style="color:var(--gray-500);font-variant-numeric:tabular-nums;flex-shrink:0">${it.date||'-'}</span><span style="flex:1">${it.content||''}</span></div>`).join('')}</div>`;
+        return`<div style="margin-top:8px"><div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:5px">🔧 ${f.label}</div>${items.map(it=>`<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-100);font-size:11.5px"><span style="color:var(--gray-500);font-variant-numeric:tabular-nums;flex-shrink:0">${it.date||'-'}</span><span style="flex:1">${it.content||''}</span><span style="color:var(--gray-700);font-weight:600;flex-shrink:0">${it.price?fmtMoney(it.price):''}</span></div>`).join('')}</div>`;
       }).join('');
       if(scalarHtml||listSectionsHtml){
         extraHtml=`<div style="padding:0 18px 12px">${scalarHtml?`<div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:7px">📋 ${r.ResourceType} 전용 속성</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">${scalarHtml}</div>`:''}${listSectionsHtml}</div>`;
@@ -2234,17 +2237,18 @@ function renderExtraFields(type,existingExtra={}){
 }
 function renderExtraListBlock(fieldId,label){
   const items=curExtraLists[fieldId]||[];
-  const rowsHtml=items.map((it,idx)=>`<div class="exlist-row"><span class="exlist-date">${it.date||'-'}</span><span class="exlist-content">${it.content||''}</span><button type="button" class="exlist-del" onclick="removeExtraListItem('${fieldId}',${idx})">✕</button></div>`).join('');
-  return`<div class="extra-list-section"><div class="extra-fields-title">🔧 ${label}</div><div class="exlist-items">${rowsHtml||'<div class="exlist-empty">등록된 항목 없음</div>'}</div><div class="exlist-add-row"><input class="fc exlist-date-input" type="date" id="exlist-date-${fieldId}"><input class="fc exlist-content-input" type="text" id="exlist-content-${fieldId}" placeholder="예: 엔진오일 교환"><button type="button" class="btn btn-sm" onclick="addExtraListItem('${fieldId}')">+ 추가</button></div></div>`;
+  const rowsHtml=items.map((it,idx)=>`<div class="exlist-row"><span class="exlist-date">${it.date||'-'}</span><span class="exlist-content">${it.content||''}</span><span class="exlist-price" style="font-weight:600;color:var(--gray-700);flex-shrink:0">${it.price?fmtMoney(it.price):''}</span><button type="button" class="exlist-del" onclick="removeExtraListItem('${fieldId}',${idx})">✕</button></div>`).join('');
+  return`<div class="extra-list-section"><div class="extra-fields-title">🔧 ${label}</div><div class="exlist-items">${rowsHtml||'<div class="exlist-empty">등록된 항목 없음</div>'}</div><div class="exlist-add-row"><input class="fc exlist-date-input" type="date" id="exlist-date-${fieldId}"><input class="fc exlist-content-input" type="text" id="exlist-content-${fieldId}" placeholder="예: 엔진오일 교환"><input class="fc exlist-price-input" type="number" id="exlist-price-${fieldId}" placeholder="가격(원)" style="max-width:110px"><button type="button" class="btn btn-sm" onclick="addExtraListItem('${fieldId}')">+ 추가</button></div></div>`;
 }
 function addExtraListItem(fieldId){
   const dateEl=document.getElementById('exlist-date-'+fieldId);
   const contentEl=document.getElementById('exlist-content-'+fieldId);
+  const priceEl=document.getElementById('exlist-price-'+fieldId);
   if(!dateEl||!contentEl)return;
-  const date=dateEl.value;const content=contentEl.value.trim();
+  const date=dateEl.value;const content=contentEl.value.trim();const price=priceEl?(Number(priceEl.value)||0):0;
   if(!date&&!content){toast('❌ 날짜 또는 내용을 입력해주세요');return;}
   if(!curExtraLists[fieldId])curExtraLists[fieldId]=[];
-  curExtraLists[fieldId].push({date,content});
+  curExtraLists[fieldId].push({date,content,price});
   curExtraLists[fieldId].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   refreshExtraListBlock(fieldId);
 }
