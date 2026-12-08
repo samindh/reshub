@@ -1159,6 +1159,34 @@ async function uploadPhoto(file){
   const res=await fetch(`https://graph.microsoft.com/v1.0/drives/${lib.id}/root:/${fileName}:/content`,{method:'PUT',headers:{Authorization:'Bearer '+await getToken(),'Content-Type':file.type},body:file});
   const data=await res.json();return data.webUrl||'';
 }
+/* 사진 모바일 미표시 대응: 쿠키 세션 없이도 보이도록 Graph Shares API로 다운로드 URL 해석 */
+const photoUrlCache=new Map();
+function encodeGraphShareUrl(url){
+  const b64=btoa(unescape(encodeURIComponent(url))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
+  return 'u!'+b64;
+}
+async function resolvePhotoUrl(url){
+  if(!url) return url;
+  if(photoUrlCache.has(url)) return photoUrlCache.get(url);
+  try{
+    const token=await getToken();
+    const shareId=encodeGraphShareUrl(url);
+    const res=await fetch(`https://graph.microsoft.com/v1.0/shares/${shareId}/driveItem?$select=@microsoft.graph.downloadUrl`,{headers:{Authorization:'Bearer '+token}});
+    const data=await res.json();
+    const dl=data['@microsoft.graph.downloadUrl']||url;
+    photoUrlCache.set(url,dl);
+    return dl;
+  }catch(e){return url;}
+}
+async function onPhotoImgError(img,rawUrl){
+  if(img.dataset.retried){img.style.display='none';return;}
+  img.dataset.retried='1';
+  try{
+    const resolved=await resolvePhotoUrl(rawUrl);
+    if(resolved&&resolved!==rawUrl){img.onerror=()=>{img.style.display='none';};img.src=resolved;}
+    else img.style.display='none';
+  }catch(e){img.style.display='none';}
+}
 
 /* 배치 업로드 */
 async function batchAddItems(listName,fieldsList){
@@ -1461,7 +1489,7 @@ function clearDashProjectSel(){curDashSelPj=null;renderDash();}
 function makeCard(r){
   const t=getT(r.ResourceType||r.type);
   const pj=getPj(r.ProjectName||r.project);
-  const photo=r.PhotoUrl?`<img class="card-photo" src="${r.PhotoUrl.split('\n')[0]}" alt="사진" loading="lazy" onerror="this.style.display='none'">`:`<div class="card-photo-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
+  const photo=r.PhotoUrl?`<img class="card-photo" src="${r.PhotoUrl.split('\n')[0]}" alt="사진" loading="lazy" data-raw="${r.PhotoUrl.split('\n')[0]}" onerror="onPhotoImgError(this,this.dataset.raw)">`:`<div class="card-photo-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
   const a2=r.Assignee2?` / ${r.Assignee2}`:'';
   return`<div class="res-card" onclick="showDetail('${r.id}')">
     ${photo}
@@ -1941,7 +1969,7 @@ function showDetail(id){
   const r=resources.find(x=>x.id===id);if(!r)return;
   const t=getT(r.ResourceType||r.type),pj=getPj(r.ProjectName||r.project);
   const photos=(r.PhotoUrl||'').split('\n').filter(Boolean);
-  const photoHtml=photos.length?`<div class="photo-strip">${photos.map(u=>`<img src="${u}" onclick="viewPhoto('${u}')" alt="사진" loading="lazy">`).join('')}</div>`:'';
+  const photoHtml=photos.length?`<div class="photo-strip">${photos.map(u=>`<img src="${u}" data-raw="${u}" onclick="viewPhoto(this.dataset.raw)" onerror="onPhotoImgError(this,this.dataset.raw)" alt="사진" loading="lazy">`).join('')}</div>`:'';
   const isPersonnel=r.ResourceType==='인원';
   const isCostResource=['차량','숙소'].includes(r.ResourceType||r.type);
   const dday=calcDday(r.ContractEnd);
@@ -2019,10 +2047,11 @@ function showDetail(id){
       </div>
       ${isPersonnel?'':`<button class="btn btn-sm" onclick="printStickers(['${r.id}'])" style="flex-shrink:0">🏷 스티커 인쇄</button>`}
     </div>
+    ${isCostResource?costTabHtml:''}
     <div class="attr-grid">${baseAttrs}</div>
     ${extraHtml}
     ${personResHtml}
-    ${costTabHtml}
+    ${isCostResource?'':costTabHtml}
     ${photoHtml}`;
   openOv('ov-detail');
 }
@@ -2079,7 +2108,7 @@ function renderResCostSection(r){
 }
 function selResCostMonth(resId,m){curResCostMonth=m;showDetail(resId);}
 
-function viewPhoto(url){document.getElementById('photo-full').src=url;openOv('ov-photo')}
+async function viewPhoto(url){document.getElementById('photo-full').src=url;openOv('ov-photo');try{const resolved=await resolvePhotoUrl(url);document.getElementById('photo-full').src=resolved;}catch(e){}}
 function editRes(){
   closeOv('ov-detail');
   const r=resources.find(x=>x.id===curDetail);if(!r)return;
@@ -2106,7 +2135,7 @@ function editRes(){
   let extraObj={};try{extraObj=JSON.parse(r.ExtraFields||'{}');}catch(e){}
   renderExtraFields(selType,extraObj);
   document.getElementById('prev-wrap').innerHTML='';pendingPhotos=[];
-  if(r.PhotoUrl){r.PhotoUrl.split('\n').filter(Boolean).forEach(url=>{const div=document.createElement('div');div.className='preview-item';div.innerHTML=`<img src="${url}" alt="기존">`;document.getElementById('prev-wrap').appendChild(div);});}
+  if(r.PhotoUrl){r.PhotoUrl.split('\n').filter(Boolean).forEach(url=>{const div=document.createElement('div');div.className='preview-item';div.innerHTML=`<img src="${url}" data-raw="${url}" onerror="onPhotoImgError(this,this.dataset.raw)" alt="기존">`;document.getElementById('prev-wrap').appendChild(div);});}
   openOv('ov-add');
 }
 async function delRes(){
