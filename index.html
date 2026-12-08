@@ -2028,6 +2028,15 @@ function showDetail(id){
 }
 
 /* 차량/숙소 월별 비용 */
+function formatExpenseTitle(e){
+  const title=e.Title||e.Merchant||'';
+  if(!title) return '-';
+  const m=title.match(/^(\d{4})-(\d{2})\s*(.+?)\s*자동입력\s*$/);
+  if(!m) return title;
+  let mo=parseInt(m[2],10)-1;
+  if(mo<1) mo=12;
+  return mo+'월 '+m[3];
+}
 function renderResCostSection(r){
   const resCosts=expenses.filter(e=>e.ResourceId===r.id||e.ResourceId===r.Title);
   const months6=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months6.push(d.toISOString().slice(0,7));}
@@ -2048,7 +2057,7 @@ function renderResCostSection(r){
   }).join('');
   const detailHtml=selDetails.map(e=>`<div class="cost-detail-item">
     <span class="cost-detail-date">${fmt(e.ExpenseDate)}</span>
-    <span class="cost-detail-desc">${e.Title||e.Merchant||'-'}</span>
+    <span class="cost-detail-desc">${formatExpenseTitle(e)}</span>
     <span class="cost-type-badge ${(e.ExpenseType||'카드')==='계좌이체'?'ctb-transfer':'ctb-card'}">${e.ExpenseType||'카드'}</span>
     <span class="cost-detail-amt">${fmtMoney(e.Amount)}</span>
   </div>`).join('');
@@ -2331,7 +2340,7 @@ function renderExpenses(){
     return`<tr>
       <td>${fmt(e.ExpenseDate)}</td>
       <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.Merchant||'-'}</td>
-      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.Title||'-'}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${formatExpenseTitle(e)}</td>
       <td><span style="display:inline-flex;align-items:center;gap:4px"><span class="pj-dot" style="background:${pj?.Color||'#ccc'}"></span>${e.ProjectName||'미분류'}</span></td>
       <td style="font-weight:700;color:${isC(e.TransactionType)?'var(--red)':'var(--gray-800)'}">${fmtMoney(Math.abs(e.Amount||0))}</td>
       <td style="color:var(--gray-500);font-size:11px">${e.Category||'-'}</td>
@@ -2557,7 +2566,7 @@ function renderCostBS(p){
   const selDetails=pjExp.filter(e=>(e.ExpenseDate||'').startsWith(selM)).sort((a,b)=>a.ExpenseDate>b.ExpenseDate?1:-1);
   const detailHtml=selDetails.map(e=>`<div class="cost-bs-item">
     <span class="cost-bs-item-date">${fmt(e.ExpenseDate)}</span>
-    <span class="cost-bs-item-desc">${e.Title||e.Merchant||'-'}</span>
+    <span class="cost-bs-item-desc">${formatExpenseTitle(e)}</span>
     <span class="cost-bs-item-type ${(e.ExpenseType||'카드')==='계좌이체'?'cbt-transfer':'cbt-card'}">${e.ExpenseType||'카드'}</span>
     <span class="cost-bs-item-amt">${fmtMoney(e.Amount)}</span>
   </div>`).join('');
