@@ -1937,7 +1937,10 @@ function renderTimeline(){
   const todayDate=new Date();todayDate.setHours(0,0,0,0);
   const winStart=new Date(todayDate.getFullYear(),todayDate.getMonth(),1);
   const winEnd=new Date(winStart);winEnd.setMonth(winEnd.getMonth()+tlPeriodMonths);
-  const pxPerMonth=80;
+  const chartAvailW=Math.max(260,root.clientWidth-32-2-191-16);
+  let pxPerMonth=80;
+  if(tlGranularity==='quarter') pxPerMonth=Math.max(10,Math.min(40,chartAvailW/tlPeriodMonths));
+  else if(tlGranularity==='year') pxPerMonth=Math.max(6,Math.min(20,chartAvailW/tlPeriodMonths));
   const tlW=tlPeriodMonths*pxPerMonth;
   const totalMs=winEnd-winStart;
   const pxOf=dt=>{ const r=(dt-winStart)/totalMs; return Math.max(0,Math.min(1,r))*tlW; };
