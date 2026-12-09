@@ -1906,13 +1906,14 @@ function renderPjDetail(p){
 function switchPjTab(pjId,tab){curPjDetailTab=tab;const p=projects.find(x=>x.id===pjId);if(p)renderPjDetail(p);}
 
 /* ════ 리소스 상세 ════ */
-let tlActiveTypes=new Set(['숙소','차량','인원','장비']),tlPeriodMonths=18;
+let tlActiveTypes=new Set(['숙소','차량','인원','장비']),tlPeriodMonths=18,tlGranularity='month';
 function tlSetType(tid){
   if(tlActiveTypes.has(tid)){ if(tlActiveTypes.size>1) tlActiveTypes.delete(tid); }
   else{ tlActiveTypes.add(tid); }
   renderTimeline();
 }
 function tlSetPeriod(m){ tlPeriodMonths=m; renderTimeline(); }
+function tlSetGranularity(g){ tlGranularity=g; renderTimeline(); }
 function tlStatus(res,proj){
   if(!res.ContractEnd) return {cls:'indef',label:'무기한',gap:null};
   const pe=new Date((proj.EndDate||'').substring(0,10));
@@ -1949,7 +1950,7 @@ function renderTimeline(){
   html+=`<div class="tl-sticky-bar"><div class="tl-filters"><div class="tl-fgroup"><span class="tl-flabel">리소스 유형</span>${TYPES.map(t=>{
     const core=CORE.includes(t.id), on=tlActiveTypes.has(t.id);
     return `<span class="tl-chip ${core?'core':''} ${on?'active':''}" onclick="tlSetType('${t.id}')">${iconSvg(t,12)}${t.id}</span>`;
-  }).join('')}</div><div class="tl-spacer"></div><div class="tl-fgroup"><span class="tl-flabel">표시 기간</span><div class="tl-seg">${[6,12,18,24].map(m=>`<button class="${m===tlPeriodMonths?'active':''}" onclick="tlSetPeriod(${m})">${m}개월</button>`).join('')}</div></div></div>`;
+  }).join('')}</div><div class="tl-spacer"></div><div class="tl-fgroup"><span class="tl-flabel">표시 기간</span><div class="tl-seg">${[6,12,18,24,36].map(m=>`<button class="${m===tlPeriodMonths?'active':''}" onclick="tlSetPeriod(${m})">${m}개월</button>`).join('')}</div></div><div class="tl-fgroup"><span class="tl-flabel">보기 단위</span><div class="tl-seg">${[['month','월'],['quarter','분기'],['year','년']].map(gv=>`<button class="${gv[0]===tlGranularity?'active':''}" onclick="tlSetGranularity('${gv[0]}')">${gv[1]}</button>`).join('')}</div></div></div>`;
   html+=`<div class="tl-legend">
     <span><i style="background:#E6F5EE;border:1px solid #0E7A4E"></i>정상 (프로젝트 기간과 일치)</span>
     <span><i class="hatch-warn"></i>공백주의 (계약종료가 90일 이내로 더 빠름)</span>
@@ -1960,9 +1961,24 @@ function renderTimeline(){
 
   let rows='';
   let ticks='';
-  for(let i=0;i<tlPeriodMonths;i++){
-    const mdate=new Date(winStart);mdate.setMonth(mdate.getMonth()+i);
-    ticks+=`<div class="tl-month" style="left:${pxOf(mdate)}px">${mdate.getFullYear()-2000}.${String(mdate.getMonth()+1).padStart(2,'0')}</div>`;
+  if(tlGranularity==='year'){
+    let yd=new Date(winStart.getFullYear(),0,1);
+    while(yd<winEnd){
+      ticks+=`<div class="tl-month" style="left:${pxOf(yd)}px">${yd.getFullYear()}년</div>`;
+      yd=new Date(yd.getFullYear()+1,0,1);
+    }
+  }else if(tlGranularity==='quarter'){
+    let qd=new Date(winStart.getFullYear(),Math.floor(winStart.getMonth()/3)*3,1);
+    while(qd<winEnd){
+      const q=Math.floor(qd.getMonth()/3)+1;
+      ticks+=`<div class="tl-month" style="left:${pxOf(qd)}px">${qd.getFullYear()-2000}.Q${q}</div>`;
+      qd=new Date(qd.getFullYear(),qd.getMonth()+3,1);
+    }
+  }else{
+    for(let i=0;i<tlPeriodMonths;i++){
+      const mdate=new Date(winStart);mdate.setMonth(mdate.getMonth()+i);
+      ticks+=`<div class="tl-month" style="left:${pxOf(mdate)}px">${mdate.getFullYear()-2000}.${String(mdate.getMonth()+1).padStart(2,'0')}</div>`;
+    }
   }
   const todayLeft=pxOf(todayDate);
   const todayHtml=`<div class="tl-today" style="left:${todayLeft}px"><span class="tl-today-flag">오늘</span></div>`;
