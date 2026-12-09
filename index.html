@@ -79,31 +79,32 @@ html,body{height:100%;font-family:var(--font);font-size:14px;background:var(--gr
 .tl-head-viewport{flex:1;overflow:hidden;position:relative;height:30px}
 .tl-head-track{position:absolute;top:0;left:0;height:30px}
 .tl-proj-row .tl-label-cell,.tl-proj-row .tl-tl-cell{background:var(--gray-50)}
-.tl-proj-nm{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-height:46px;justify-content:center}
-.tl-proj-nm .nm{font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px;color:var(--gray-800);cursor:pointer}
-.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.tl-proj-meta{font-size:10.5px;color:var(--gray-500);font-variant-numeric:tabular-nums;padding-left:15px}
-.tl-pbadge{font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:15px}
+.tl-proj-nm{display:flex;flex-direction:column;gap:1px;padding:5px 12px;min-height:28px;justify-content:center}
+.tl-proj-nm .nm{font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;color:var(--gray-800);cursor:pointer;min-width:0}
+.nm-tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tl-proj-meta{font-size:9.5px;color:var(--gray-500);font-variant-numeric:tabular-nums;padding-left:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tl-pbadge{font-size:9px;font-weight:700;padding:0 6px;border-radius:999px;margin-left:13px}
 .tl-pbadge.ok{background:#E6F5EE;color:#0E7A4E}
 .tl-pbadge.warn{background:#FEF3C7;color:#92400E}
 .tl-pbadge.up{background:var(--teal-light);color:var(--teal)}
 .tl-pbadge.done{background:var(--gray-100);color:var(--gray-500)}
-.tl-env{position:absolute;top:18px;height:10px;border-radius:4px}
-.tl-cliptag{position:absolute;top:14px;font-size:9.5px;font-weight:700;color:var(--gray-400);white-space:nowrap}
-.tl-lane-label{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 24px;font-size:11px;color:var(--gray-600);font-weight:600;min-height:30px}
+.tl-env{position:absolute;top:10px;height:8px;border-radius:4px}
+.tl-cliptag{position:absolute;top:7px;font-size:8.5px;font-weight:700;color:var(--gray-400);white-space:nowrap}
+.tl-lane-label{display:flex;align-items:center;gap:6px;padding:2px 12px 2px 24px;font-size:10px;color:var(--gray-600);font-weight:600;min-height:20px}
 .tl-lane-label svg{width:13px;height:13px;flex-shrink:0}
 .tl-pillrow{position:relative;height:22px;margin:2px 0}
-.tl-pill{position:absolute;top:0;height:20px;border-radius:5px;display:flex;align-items:center;padding:0 7px;font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;cursor:pointer}
+.tl-pill{position:absolute;top:0;height:16px;border-radius:4px;display:flex;align-items:center;padding:0 6px;font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;cursor:pointer}
 .tl-pill .tx{overflow:hidden;text-overflow:ellipsis}
 .tl-pill.good{background:#E6F5EE;color:#0E7A4E}
 .tl-pill.warn{background:#FEF3C7;color:#92400E}
 .tl-pill.crit{background:#FEE2E2;color:#991B1B}
 .tl-pill.surplus{background:var(--teal-light);color:var(--teal)}
 .tl-pill.indef{background:var(--gray-100);color:var(--gray-500)}
-.tl-gap{position:absolute;top:0;height:20px;border-radius:5px;background:repeating-linear-gradient(135deg,#FEE2E2 0 4px,transparent 4px 8px);border:1px dashed #991B1B}
+.tl-gap{position:absolute;top:0;height:16px;border-radius:4px;background:repeating-linear-gradient(135deg,#FEE2E2 0 4px,transparent 4px 8px);border:1px dashed #991B1B}
 .tl-gap.w{background:repeating-linear-gradient(135deg,#FEF3C7 0 4px,transparent 4px 8px);border-color:#92400E}
-.tl-surplus{position:absolute;top:0;height:20px;border-radius:5px;background:repeating-linear-gradient(135deg,var(--teal-light) 0 4px,transparent 4px 8px);border:1px dashed var(--teal)}
-.tl-empty{position:absolute;left:0;right:0;top:4px;height:16px;border:1px dashed var(--gray-200);border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:10px;color:var(--gray-400)}
+.tl-surplus{position:absolute;top:0;height:16px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--teal-light) 0 4px,transparent 4px 8px);border:1px dashed var(--teal)}
+.tl-empty{position:absolute;left:0;right:0;top:3px;height:13px;border:1px dashed var(--gray-200);border-radius:4px;display:flex;align-items:center;padding:0 7px;font-size:9px;color:var(--gray-400)}
 .tl-empty.urgent{border-color:#991B1B;color:#991B1B;background:#FEE2E2}
 
 .tl-month{position:absolute;top:0;bottom:0;border-left:1px solid var(--gray-100);padding-left:5px;font-size:10px;color:var(--gray-400);display:flex;align-items:center;font-variant-numeric:tabular-nums}
@@ -1994,11 +1995,11 @@ function renderTimeline(){
     const dday=calcDday(p.EndDate);
     const ddayHtml=dday===null?'':dday<0?`<span class="tl-pbadge done">종료</span>`:`<span class="tl-pbadge ${dday<=60?'warn':'ok'}">D-${dday}</span>`;
     const upHtml=p.Status==='예정'?`<span class="tl-pbadge up">예정</span>`:'';
-    rows+=`<div class="tl-cell tl-label-cell tl-proj-row"><div class="tl-proj-nm"><span class="nm" onclick="showPjDetail('${p.id}')"><span class="tl-dot" style="background:${p.Color||'#888'}"></span>${p.Title||''}</span><span class="tl-proj-meta">PM ${p.PM||'-'} · ${fmt(p.StartDate)} ~ ${fmt(p.EndDate)}</span><span>${upHtml}${ddayHtml}</span></div></div>`;
+    rows+=`<div class="tl-cell tl-label-cell tl-proj-row"><div class="tl-proj-nm"><span class="nm" onclick="showPjDetail('${p.id}')" title="${p.Title||''}"><span class="tl-dot" style="background:${p.Color||'#888'}"></span><span class="nm-tx">${p.Title||''}</span></span><span class="tl-proj-meta">PM ${p.PM||'-'} · ${fmt(p.StartDate)} ~ ${fmt(p.EndDate)}</span><span>${upHtml}${ddayHtml}</span></div></div>`;
     const envL=pxOf(pStart), envR=pxOf(pEnd);
     const clTag=clipL(pStart)?`<span class="tl-cliptag" style="left:2px">‹‹ ${fmt(p.StartDate)} 시작</span>`:'';
     const crTag=clipR(pEnd)?`<span class="tl-cliptag" style="right:2px">${fmt(p.EndDate)} 종료 ››</span>`:'';
-    rows+=`<div class="tl-cell tl-tl-cell tl-proj-row" style="min-height:46px"><div class="tl-env" style="left:${envL}px;width:${Math.max(2,envR-envL)}px;background:${p.Color||'#888'}22;border:1px solid ${p.Color||'#888'}55"></div>${clTag}${crTag}${todayLineHtml}</div>`;
+    rows+=`<div class="tl-cell tl-tl-cell tl-proj-row" style="min-height:28px"><div class="tl-env" style="left:${envL}px;width:${Math.max(2,envR-envL)}px;background:${p.Color||'#888'}22;border:1px solid ${p.Color||'#888'}55"></div>${clTag}${crTag}${todayLineHtml}</div>`;
 
     const pjRes=resources.filter(r=>{const rp=r.ProjectName||r.project||'';return rp===p.id||rp===p.Title;});
     const lanes=TYPES.filter(t=>tlActiveTypes.has(t.id)).map(t=>({t:t,items:pjRes.filter(r=>(r.ResourceType||r.type)===t.id)})).filter(l=>CORE.includes(l.t.id)||l.items.length);
@@ -2007,7 +2008,7 @@ function renderTimeline(){
       rows+=`<div class="tl-cell tl-label-cell"><div class="tl-lane-label">${iconSvg(lane.t,13)}${lane.t.id}</div></div>`;
       if(!lane.items.length){
         const urgent=p.Status==='예정'&&CORE.includes(lane.t.id);
-        rows+=`<div class="tl-cell tl-tl-cell" style="min-height:30px"><div class="tl-empty ${urgent?'urgent':''}" style="left:${envL}px;width:${Math.max(120,envR-envL)}px">${urgent?'⚠ 배정 필요':'배정 없음'}</div>${todayLineHtml}</div>`;
+        rows+=`<div class="tl-cell tl-tl-cell" style="min-height:20px"><div class="tl-empty ${urgent?'urgent':''}" style="left:${envL}px;width:${Math.max(120,envR-envL)}px">${urgent?'⚠ 배정 필요':'배정 없음'}</div>${todayLineHtml}</div>`;
         return;
       }
       let pillsHtml='';
@@ -2016,7 +2017,7 @@ function renderTimeline(){
         const ceDate=r.ContractEnd?new Date(r.ContractEnd.substring(0,10)):null;
         const barEnd=st.cls==='indef'?pEnd:(ceDate<pEnd?ceDate:(ceDate>winEnd?winEnd:ceDate));
         const bl=pxOf(pStart), br=pxOf(barEnd);
-        const top=idx*24;
+        const top=idx*18;
         const ddayR=calcDday(r.ContractEnd);
         const ddayStr=ceDate===null?'무기한':(ddayR<0?'만료':'D-'+ddayR);
         const tip=`<b>${r.Title||''}</b><div class="row"><span>담당</span><span>${r.Assignee||'-'}</span></div><div class="row"><span>계약종료</span><span>${ceDate?fmt(r.ContractEnd):'무기한'}</span></div><div class="row"><span>잔여</span><span>${ddayStr}</span></div>${r.UnitCost?`<div class="row"><span>단가</span><span>${fmtMoney(r.UnitCost)} / ${r.CostUnit||''}</span></div>`:''}<div class="row"><span>상태</span><span>${st.label}</span></div>`;
@@ -2030,7 +2031,7 @@ function renderTimeline(){
           if(clipR(ceDate)) pillsHtml+=`<span class="tl-cliptag" style="left:${tlW-6}px;top:${top+3}px">›› ${fmt(r.ContractEnd)}</span>`;
         }
       });
-      const laneH=Math.max(30,lane.items.length*24+6);
+      const laneH=Math.max(20,lane.items.length*18+4);
       rows+=`<div class="tl-cell tl-tl-cell" style="min-height:${laneH}px">${pillsHtml}${todayLineHtml}</div>`;
     });
   });
