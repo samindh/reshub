@@ -1067,6 +1067,7 @@ const EXTRA_FIELDS={
   '노트북':[
     {id:'location',label:'사용위치',type:'text',placeholder:'예: 본사 3층, 현장사무실'},
     {id:'grade',label:'성능등급',type:'select',options:['A급','B급','C급']},
+    {id:'spec',label:'규격/모델명',type:'text',placeholder:'예: LG 그램 17, ASUS ZenBook UX3402'},
     {id:'serial',label:'시리얼번호',type:'text',placeholder:'예: SN-12345'},
   ],
   '장비':[
@@ -1584,13 +1585,18 @@ const EQUIP_GROUPS=[
 ];
 function selEquipGroup(key){curEquipGroup=key;renderResources();}
 function syncEquipName(){
-  if(selType!=='장비') return;
-  const subtype=document.getElementById('ef-subtype')?.value||'';
-  const spec=document.getElementById('ef-spec')?.value||'';
-  const serial=document.getElementById('ef-serial')?.value||'';
-  const auto=[subtype,spec,serial].filter(Boolean).join(' ');
   const nameEl=document.getElementById('f-name');
-  if(nameEl) nameEl.value=auto;
+  if(!nameEl) return;
+  if(selType==='장비'){
+    const subtype=document.getElementById('ef-subtype')?.value||'';
+    const spec=document.getElementById('ef-spec')?.value||'';
+    const serial=document.getElementById('ef-serial')?.value||'';
+    nameEl.value=[subtype,spec,serial].filter(Boolean).join(' ');
+  }else if(selType==='노트북'){
+    const spec=document.getElementById('ef-spec')?.value||'';
+    const serial=document.getElementById('ef-serial')?.value||'';
+    nameEl.value=serial?(spec?`${spec} (${serial})`:`(${serial})`):spec;
+  }
 }
 function renderResources(){
   const q=document.getElementById('sinp').value.toLowerCase();
@@ -2275,7 +2281,7 @@ function editRes(){
   document.getElementById('fg-hiredate-row').style.display=selType==='인원'?'grid':'none';
   document.getElementById('f-assignee2-wrap').style.display=selType==='노트북'?'none':'block';
   document.getElementById('fg-cend-wrap').style.display=selType==='노트북'?'none':'block';
-  document.getElementById('f-name').readOnly=selType==='장비';
+  document.getElementById('f-name').readOnly=(selType==='장비'||selType==='노트북');
   applyContractLabels(selType);
   document.getElementById('equip-mode-wrap').style.display=selType==='장비'?'block':'none';
   let extraObj={};try{extraObj=JSON.parse(r.ExtraFields||'{}');}catch(e){}
@@ -2305,8 +2311,8 @@ function selTypeClick(id,el){
   document.getElementById('fg-hiredate-row').style.display=id==='인원'?'grid':'none';
   document.getElementById('f-assignee2-wrap').style.display=id==='노트북'?'none':'block';
   document.getElementById('fg-cend-wrap').style.display=id==='노트북'?'none':'block';
-  document.getElementById('f-name').readOnly=id==='장비';
-  if(id==='장비') syncEquipName();
+  document.getElementById('f-name').readOnly=(id==='장비'||id==='노트북');
+  if(id==='장비'||id==='노트북') syncEquipName();
   applyContractLabels(id);
   document.getElementById('equip-mode-wrap').style.display=id==='장비'?'block':'none';
   renderExtraFields(id);
@@ -2444,12 +2450,12 @@ async function saveResource(){
     if(autoName){name=autoName;document.getElementById('f-name').value=name;}
   }
   if(selType==='노트북'){
-    const efSerial=document.getElementById('ef-serial')?.value.trim()||'';
-    const baseName=name.replace(/\s*\([^)]*\)\s*$/,'').trim();
-    name=efSerial?`${baseName} (${efSerial})`:baseName;
-    document.getElementById('f-name').value=name;
+    const efSpec=document.getElementById('ef-spec')?.value||'';
+    const efSerial=document.getElementById('ef-serial')?.value||'';
+    const autoName=efSerial?(efSpec?`${efSpec} (${efSerial})`:`(${efSerial})`):efSpec;
+    if(autoName){name=autoName;document.getElementById('f-name').value=name;}
   }
-  if(!name){toast('❌ 이름을 입력해주세요(장비는 종류/규격/시리얼번호 입력 시 자동 생성됩니다)');return;}
+  if(!name){toast('❌ 이름을 입력해주세요(장비/노트북은 규격/시리얼번호 입력 시 자동 생성됩니다)');return;}
   const pjId=document.getElementById('f-project').value;
   if(!pjId){toast('❌ 프로젝트를 선택해주세요');return;}
   document.getElementById('save-btn').disabled=true;showLoader('저장 중...');
