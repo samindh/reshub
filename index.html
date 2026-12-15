@@ -1714,13 +1714,13 @@ function stickerLabelFields(r){
     else if(r.ResourceType==='소프트웨어') spec=extra.licenseName||'';
     else if(r.ResourceType==='노트북') spec=extra.spec||'';
   }catch(e){}
-  if(!spec) spec=r.Assignee?('담당 '+r.Assignee):'';
   return{
     eyebrow:t.id,
     name:r.Title||r.name||'',
     spec:spec,
     no:r.AssetNo||('#'+r.id),
-    foot:pj?pj.Title:(r.Assignee||'')
+    foot:pj?pj.Title:'',
+    assignee:r.Assignee?('담당 '+r.Assignee):''
   };
 }
 function makeStickerCard(r){
@@ -1783,7 +1783,7 @@ async function printStickers(ids){
     const card=`<div class="p-sticker" style="left:${left}mm;top:${top}mm;">`
       +`<div class="st-top"><div><div class="st-eyebrow">${f.eyebrow}</div><div class="st-name">${f.name}</div>${f.spec?('<div class="st-spec">'+f.spec+'</div>'):''}</div>`
       +`<div class="st-right"><img class="st-logo" src="${SAMIN_LOGO_DATAURL}" alt="SAMIN"><div class="st-qr" data-qr-id="${id}"></div></div></div>`
-      +`<div><div class="st-no">${f.no}</div><div class="st-foot"><span>${f.foot}</span></div></div>`
+      +`<div><div class="st-no">${f.no}</div><div class="st-foot"><span>${f.foot}</span><span>${f.assignee}</span></div></div>`
       +`</div>`;
     if(!sheets[sheetIndex]) sheets[sheetIndex]=[];
     sheets[sheetIndex].push(card);
